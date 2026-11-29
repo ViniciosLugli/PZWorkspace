@@ -2,6 +2,8 @@
 -- Installed at OnGameBoot, after every mod's file-scope hooks, so it wraps them; a map's own loader
 -- (Camden's ArcadiaNativeForestData) then sees our folder name and stays out. A hook another mod adds
 -- at OnGameBoot from client/ lands after ours and wraps it, which is why a map's `dataBy` fix yields.
+-- Below the Lua loaders, the map API itself redirects a covered folder's files, for minimaps that
+-- replace ISMiniMap.InitPlayer and load each folder themselves (TwisTonFire Minimap).
 local M = LugliMapFixes
 M.redirect = M.redirect or {}
 M.clear = M.clear or {}
@@ -77,6 +79,8 @@ local function hookStyle()
     end
 end
 
+-- Kept beside the API redirect: Camden's loader rebuilds the vanilla minimap inside InitPlayer from
+-- the folder names, and only with ours does it stay out (no forest on the minimap, as in vanilla).
 local function hookMiniMap()
     local original = ISMiniMap.InitPlayer
     ISMiniMap.InitPlayer = function(...)
@@ -86,6 +90,65 @@ local function hookMiniMap()
         getLotDirectories = real
         if not ok then error(result) end
         return result
+    end
+end
+
+-- media/maps/<folder>/<rest> for a covered folder, as our folder; anything else, nil.
+local function redirectedPath(path)
+    local folder, rest = string.match(path, "^media/maps/([^/]+)(.*)$")
+    local ours = folder and M.redirect[folder]
+    if ours then
+        return "media/maps/" .. ours .. rest, folder
+    end
+    return nil
+end
+
+local function wrapAddData(original)
+    return function(api, path, ...)
+        local ours = type(path) == "string" and redirectedPath(path)
+        return original(api, ours or path, ...)
+    end
+end
+
+-- A V3 api may draw vanilla's forest pyramid (initDefaultStyleV3), so it gets the clearing pyramid
+-- that our style layer paints; a V1 api cannot add one, and the world map adds it in hookWorldMap.
+local function wrapAddImages(original)
+    return function(api, directory, ...)
+        local ours, folder = nil, nil
+        if type(directory) == "string" then ours, folder = redirectedPath(directory) end
+        if not ours then return original(api, directory, ...) end
+        local result = original(api, ours, ...)
+        if instanceof(api, "UIWorldMapV3") then
+            api:addImagePyramid(M.clear[folder])
+        end
+        return result
+    end
+end
+
+-- Every exposed class whose own method table holds the method: whether Kahlua copies an inherited
+-- method into the subclass table or reaches it through the superclass, each call is wrapped once
+-- per table it passes, and a wrapped path is already ours, so a second pass changes nothing.
+local function hookMapApi()
+    local classes = { UIWorldMapV1, UIWorldMapV2, UIWorldMapV3 }
+    local hooked = 0
+    for i = 1, #classes do
+        local meta = classes[i] and __classmetatables[classes[i].class]
+        local index = meta and meta.__index
+        if type(index) ~= "table" then
+            error("UIWorldMapV" .. i .. " method table not found")
+        end
+        local addData, addImages = rawget(index, "addData"), rawget(index, "addImages")
+        if addData ~= nil then
+            rawset(index, "addData", wrapAddData(addData))
+            hooked = hooked + 1
+        end
+        if addImages ~= nil then
+            rawset(index, "addImages", wrapAddImages(addImages))
+            hooked = hooked + 1
+        end
+    end
+    if hooked < 2 then
+        error("UIWorldMapV1.addData or addImages not found")
     end
 end
 
@@ -109,6 +172,11 @@ function M.installData(map)
         hookWorldMap()
         hookStyle()
         hookMiniMap()
+        local ok, err = pcall(hookMapApi)
+        M.mapApiHooked = ok
+        if not ok then
+            M.log("map API redirect failed, replacement minimaps keep the maps' own data: " .. tostring(err))
+        end
         M.dataHooked = true
     end
     M.clear[map.folder] = clear

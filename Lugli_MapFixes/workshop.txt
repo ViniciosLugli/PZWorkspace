@@ -40,7 +40,8 @@ description=[list]
 description=[*][b]Any mix of maps:[/b] use it with all of them or only a few. A map you do not have is skipped, and maps not on the list keep their own look.
 description=[*][b]Old [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3821109144]Dirkerdam Map Fix[/url]:[/b] this replaces it. If you still have it, unsubscribe it: while it is on, Dirkerdam keeps that fix's drawing.
 description=[*][b]Multiplayer:[/b] works. Add it to the server's mod list like any other mod; it changes nothing on the server itself.
-description=[*][b]Replacement minimaps:[/b] a mod that builds its own minimap shows the maps' original drawing there. The world map and spawn screen are still fixed.
+description=[*][b]Replacement minimaps:[/b] minimap mods that load the maps themselves (such as TwisTonFire Minimap) show the fixed drawing too.
+description=[*][b]Languages:[/b] the spawn screen text and town labels are in English, Chinese, French, German, Japanese, Korean, Polish, Portuguese (Brazil), Russian and Spanish (Spain, Mexico, Chile, Argentina).
 description=[*][b]Existing saves:[/b] safe to add or remove at any time.
 description=[/list]
 description=[hr][/hr]

@@ -26,6 +26,10 @@ no lot, loot, zone or save is touched, so it can be added to or removed from a s
   enabled, even if a part fails.
 - **Town labels** for maps whose own annotations name none (Dirkerdam, Nellis, Atlas). A town
   another mod already names is not named twice.
+- **Languages.** The spawn screen text and the town labels are translated into Chinese,
+  French, German, Japanese, Korean, Polish, Portuguese (Brazil), Russian and Spanish (Spain, Mexico,
+  Chile, Argentina); the labels follow vanilla's habit in each language, so a language whose vanilla labels stay
+  English keeps ours English too.
 
 ![World map, before and after](art/mapfx-worldmap.gif)
 
@@ -63,8 +67,8 @@ active, so any subset of the maps works; maps not on the list keep their own dra
 - **A spawn screen without Muldraugh** (a server whose `Map=` leaves vanilla out). The previews
   replace the game's vector view only when every listed map has one; otherwise the vector view
   stays, so an unknown map is still drawn.
-- **Replacement minimaps** that build their own minimap from the lot folders (TwisTonFire
-  Minimap) show the maps' original data there; the world map and spawn screen are unaffected.
+- **Replacement minimaps** that load the map folders themselves (TwisTonFire Minimap) get the
+  redrawn data too: the redirect sits in the map API, below any minimap's own loader.
 - **Multiplayer.** Only client code does anything; on a dedicated server no part installs.
 
 ## Checking that it loaded

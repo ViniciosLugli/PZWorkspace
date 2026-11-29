@@ -6,7 +6,7 @@ local M = LugliMapFixes
 M.labelled = M.labelled or {}
 
 local function addLabel(api, label)
-    local symbol = api:addUntranslatedText(label.text, "text-town", label.x, label.y)
+    local symbol = api:addUntranslatedText(label.key, "text-town", label.x, label.y)
     symbol:setRGBA(0.0, 0.0, 0.0, 0.0)
     symbol:setScale(label.scale)
     symbol:setAnchor(0.5, 0.5)
@@ -18,8 +18,9 @@ local function addLabel(api, label)
     symbol:setUserDefined(false)
 end
 
--- The texts the map's own annotations (and ours, once added) already show. A player's marks are
--- user-defined and never count, and another mod naming the same town (3821109144 names three) wins.
+-- The texts and keys the map's own annotations (and ours, once added, by key) already show. A
+-- player's marks are user-defined and never count, and another mod naming the same town in English
+-- (3821109144 names three) wins.
 local function namedTexts(api)
     local named = {}
     for i = 0, api:getSymbolCount() - 1 do
@@ -49,7 +50,7 @@ function M.addLabels(api)
         local labels = loaded[M.MAPS[i].folder] and M.labelled[M.MAPS[i].folder]
         if labels then
             for j = 1, #labels do
-                if not named[labels[j].text] then addLabel(api, labels[j]) end
+                if not named[labels[j].key] and not named[labels[j].text] then addLabel(api, labels[j]) end
             end
         end
     end
