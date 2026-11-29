@@ -10,7 +10,7 @@ description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=38333
 description=[*][b]Super Gore + [url=https://steamcommunity.com/workshop/filedetails/?id=3783283328]Special Zombies: Tank[/url]:[/b] a Tank no longer dies to almost any hit, or heals when a limb is cut.
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3781428012]Zero to Chad[/url]:[/b] in multiplayer kills keep counting after you change clothes and cannot be faked; the panic cap holds.
 description=[*][b]Better Push, Buttstroke:[/b] in multiplayer the domino push shows for everyone and a gun-stock hit counts once. The push follows the line; neither runs from a car seat.
-description=[*][b]Vanilla:[/b] wearing an ALICE belt or chest rig, reloads without an ammo strap and filling magazines no longer error. This makes [url=https://steamcommunity.com/workshop/filedetails/?id=3837229266]Reload Those Weapons Again[/url] redundant.
+description=[*][b]Vanilla:[/b] wearing an ALICE belt or chest rig, reloads without an ammo strap and filling magazines no longer error.
 description=[/list]
 description=[h1]Hotbar and keys[/h1]
 description=[list]
@@ -53,6 +53,7 @@ description=[list]
 description=[*][b]Load order?[/b] Anywhere after the mods it fixes.
 description=[*][b]Add or remove mid-save?[/b] Yes, it adds no items or objects.
 description=[*][b]Multiplayer?[/b] Install it on the server and on every client.
+description=[*][b]Languages?[/b] English, Chinese, French, German, Japanese, Korean, Polish, Portuguese (Brazil), Russian and Spanish.
 description=[*][b]Server admins:[/b] a [i]Lua/serverprof-on.txt[/i] file in the server's cache folder logs what each mod sends to players.
 description=[*][b]Did it load?[/b] A [i][Lugli/ModpackFixes][/i] line in console.txt lists each fix and if it loaded.
 description=[/list]

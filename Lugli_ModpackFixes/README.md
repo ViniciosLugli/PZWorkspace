@@ -94,6 +94,13 @@ switch, and they need this mod to load after the mod they correct.
 
 Anywhere after the mods it fixes. The end of the list is simplest.
 
+## Languages
+
+The sandbox options and the in-game text are translated into Chinese, French, German, Japanese,
+Korean, Polish, Portuguese (Brazil), Russian and Spanish (Spain, Mexico, Chile, Argentina). Another
+mod's option named in a tooltip is quoted as that mod shows it in your language, or in English
+where it ships no translation.
+
 ## Multiplayer
 
 Install it on the server and on every client. Each part runs on the side its fix needs: the
