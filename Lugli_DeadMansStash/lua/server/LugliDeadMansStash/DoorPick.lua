@@ -16,10 +16,7 @@ do
 
     if M.isWorldAuthority() then
         if M.isMultiplayer() then
-            M.addHandler(PART, "OnClientCommand", function(module, command, player, args)
-                if module ~= M.DOOR_MODULE then return end
-                M.doorPickServe(player, command, args)
-            end)
+            M.addHandler(PART, "OnClientCommand", M.doorPickCommand)
         end
         M.addTicker(PART, 10, function() M.doorPickSweep(false) end)
         M.addTeardown(PART, function() M.doorPickSweep(true) end)

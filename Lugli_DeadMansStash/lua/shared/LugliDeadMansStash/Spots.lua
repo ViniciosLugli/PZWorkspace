@@ -17,6 +17,14 @@
     better. A room with no qualifying square gets no stash: the room's centre is never a fallback,
     and a room that already holds a box (cell.box) gets no second one.
 
+    ON FURNITURE. A lockbox may sit on a desk, a dresser, a nightstand, low shelves, a wide table
+    or a counter instead, a crate on a workbench, a tool cabinet, a wide table or a counter
+    (SURFACE_PIECES, by the piece's full name, cell.top), when a stable draw on the floor square is below SURFACE_SHARE. The piece's top stands at a usual table height, its Facing side opens onto a
+    walkable square of the room with no wall or railing between, nothing on or beside it (through
+    no wall) is a door, doorway or window, and the box backs onto the piece's back, centred on
+    its top (surfaceDepth: a counter's, dresser's or shelf's top is shallower than a table's). Only a room
+    that has a floor square may: furniture changes where a box sits, never whether a room has one.
+
     EVERY CHOICE IS A HASH OF THE MAP AND A PER-WORLD SALT, never a roll. A building is judged
     again on every load of a chunk it touches, so a roll would re-roll; the hash gives the same
     answer every time, and the authority stores only what it placed.
@@ -40,20 +48,30 @@ do
     -- depth) plus the 0.8 a crouched survivor's hands reach, measured on the crate in game (its
     -- face 0.025 behind the centre, worked from 0.78). A safe is solid (solidtrans) and holds a
     -- body off at 0.78; the boxes are walked over.
+    -- surface: the same box on furniture, centred on the piece's top instead of pushed to the
+    -- edge a wall would take, its four facings by the piece's back (SURFACE_DEPTH).
     M.GATE_BOXES = {
-        crate = { container = "dmsstash", sealed = 0, opened = 4, stance = 0.78 },
-        lockbox = { container = "dmslockbox", sealed = 8, opened = 12, stance = 0.66 },
+        crate = { container = "dmsstash", sealed = 0, opened = 4, stance = 0.78,
+            surface = { deep = { sealed = 40, opened = 44 }, shallow = { sealed = 48, opened = 52 } } },
+        lockbox = { container = "dmslockbox", sealed = 8, opened = 12, stance = 0.66,
+            surface = { deep = { sealed = 56, opened = 60 }, shallow = { sealed = 64, opened = 68 } } },
         footlocker = { container = "dmsfootlocker", sealed = 16, opened = 20, stance = 0.80 },
         dialsafe = { container = "dmsdialsafe", sealed = 24, opened = 28, safe = true, stance = 0.78 },
         keypadsafe = { container = "dmskeypadsafe", sealed = 32, opened = 36, safe = true, stance = 0.78 },
     }
     M.STASH_CONTAINER = M.GATE_BOXES.crate.container
 
-    --- The sprite name for a box of `kind` against `dir`, sealed or opened, or nil.
-    function M.gateSprite(kind, dir, opened)
+    --- The sprite name for a box of `kind` against `dir`, sealed or opened, or nil. With `depth`
+    --- ("deep" or "shallow", SURFACE_DEPTH) the box stands on furniture backed onto `dir`; a kind
+    --- with no such tiles answers nil.
+    function M.gateSprite(kind, dir, opened, depth)
         local box = M.GATE_BOXES[kind]
         local i = M.SPOT_DIR_INDEX[dir]
         if box == nil or i == nil then return nil end
+        if depth ~= nil then
+            box = box.surface and box.surface[depth]
+            if box == nil then return nil end
+        end
         local base = opened and box.opened or box.sealed
         return M.STASH_TILESET .. "_" .. (base + i)
     end
@@ -73,14 +91,32 @@ do
 
     --- The gate kind a box sprite shows and whether it is the opened one, or nil for any other
     --- sprite: the only proof an object is one of the mod's boxes that a client cannot forge.
+    --- A GATE_BOXES entry's tile groups, each its first sealed and opened tile: against a wall,
+    --- then on furniture.
+    local function groupsOf(entry)
+        local out = { entry }
+        for _, g in pairs(entry.surface or {}) do out[#out + 1] = g end
+        return out
+    end
+
     local function judgeSprite(name)
         local i = boxTileIndex(name)
         if i == nil then return false, false end
         for kind, box in pairs(M.GATE_BOXES) do
-            if i >= box.sealed and i < box.sealed + M.GATE_FACINGS then return kind, false end
-            if i >= box.opened and i < box.opened + M.GATE_FACINGS then return kind, true end
+            for _, box in ipairs(groupsOf(box)) do
+                if i >= box.sealed and i < box.sealed + M.GATE_FACINGS then return kind, false end
+                if i >= box.opened and i < box.opened + M.GATE_FACINGS then return kind, true end
+            end
         end
         return false, false
+    end
+
+    --- The group of `kind` that box tile `i` belongs to: its sealed tiles, then its opened ones.
+    local function groupOf(kind, i)
+        for _, box in ipairs(groupsOf(M.GATE_BOXES[kind])) do
+            if i >= box.sealed and i - box.sealed < 2 * M.GATE_FACINGS then return box end
+        end
+        return nil
     end
 
     -- Asked for every object a hook meets, so each name is parsed once: the tile set is finite.
@@ -101,7 +137,7 @@ do
     function M.openedSpriteOf(name)
         local kind, opened = M.kindOfSprite(name)
         if kind == nil or opened then return nil end
-        local box = M.GATE_BOXES[kind]
+        local box = groupOf(kind, boxTileIndex(name))
         return M.STASH_TILESET .. "_" .. (box.opened + boxTileIndex(name) - box.sealed)
     end
 
@@ -114,8 +150,9 @@ do
     function M.frontOfSprite(name)
         local kind, opened = M.kindOfSprite(name)
         if kind == nil then return nil end
-        local box = M.GATE_BOXES[kind]
-        return FRONT[DIR_OF[boxTileIndex(name) - (opened and box.opened or box.sealed)]]
+        local i = boxTileIndex(name)
+        local box = groupOf(kind, i)
+        return FRONT[DIR_OF[i - (opened and box.opened or box.sealed)]]
     end
 
     -- ROOMS A STASH HIDES IN, weighted: the higher, the likelier it is the one picked in its
@@ -135,13 +172,16 @@ do
 
     -- MAP MODS' NAMES FOR VANILLA ROOMS, misspelt or their own (room census of the lotheaders of
     -- Raven Creek, Dirkerdam, the ARC maps, Fort Waterfront, Fort Benning, Atlas and Nellis,
-    -- 2026-11-19): each hides as the vanilla room it is. Names no vanilla room shares only.
+    -- 2026-11-19, RealUSA, 2026-11-28, and every installed map, 2026-11-30): each hides as the
+    -- vanilla room it is. Names no vanilla map's room shares only.
     M.ROOM_ALIASES = {
         stroge = "storage", stoage = "storage", generalstorage = "storage", warehousestorage = "storage",
         sparebedroom = "bedroom", ofiice = "office", janitorscloset = "janitor",
         garagenstorage = "garagestorage", polistorage = "policestorage", pharmarcystorage = "pharmacystorage",
         gunshop = "gunstore", gunshopstorage = "gunstorestorage", armysurplustorage = "armystorage",
         pawnsshop = "pawnshop", jewelrystorestorage = "jewelrystorage",
+        bedroom1 = "bedroom", campworkerdorm = "bedroom", rangeroffice = "office",
+        policestorge = "policestorage", industrialstorage = "storage", barage = "garage",
     }
 
     -- An underground room the map names `storage` is a basement storeroom (42.22.2: 372 of them,
@@ -419,7 +459,7 @@ do
     -- ---- the square ---------------------------------------------------------------------------------
 
     -- A room's squares, as Stash.lua reads them: cells["x,y"] = { room, clean, free, furn,
-    -- blocksFront, wN, wW, rN, rW, oN, oW, winN, winW }, for the room and a one-square ring around
+    -- blocksFront, top, wN, wW, rN, rW, oN, oW, winN, winW }, for the room and a one-square ring around
     -- it. The N and W edges belong to the square itself; its S edge is the N edge of the square
     -- below, its E edge the W edge of the square to the right, which is why the ring is there.
     --   room         the square is part of this room
@@ -427,6 +467,9 @@ do
     --   clean        nothing on it but the floor and wall pieces: a box fits
     --   furn         it holds furniture or a container
     --   blocksFront  it holds a piece no box may open toward (furniture, a drum kit; never a bed)
+    --   top    { h, name, facing }: its one piece is a table a box may stand on and nothing else
+    --          is on the square (no tabletop, world item or stairs): h the top's height, name the
+    --          sprite's GroupName and CustomName ("Lightwood Desk"), facing its Facing (N, S, E or W)
     --   wN/wW  a solid wall on that edge, which a box backs onto
     --   rN/rW  a railing or see-through wall piece on that edge: it closes the edge, backs no box
     --   oN/oW  a door, doorway or window on that edge     winN/winW  that opening is a window
@@ -480,6 +523,17 @@ do
     M.SNUG_TILES = 4
 
     local OPPOSITE = { N = "S", S = "N", W = "E", E = "W" }
+
+    --- How far x,y is from the nearest of `openings`, capped at SPOT_FAR.
+    local function farFrom(openings, x, y)
+        local far = M.SPOT_FAR
+        for i = 1, #openings do
+            local o = openings[i]
+            local d = math.max(math.abs(o.x - x), math.abs(o.y - y))
+            if d < far then far = d end
+        end
+        return far
+    end
 
     --- How well x,y hides a box: a score, the walls a box there may back onto (the square it
     --- opens toward is clear: no wall, nothing that blocks a front) and, in a snug room, the side
@@ -538,24 +592,108 @@ do
                 end
             end
         end
-        local far = M.SPOT_FAR
-        for i = 1, #openings do
-            local o = openings[i]
-            local d = math.max(math.abs(o.x - x), math.abs(o.y - y))
-            if d < far then far = d end
-        end
-        return #walls * 4 + math.min(furniture, 2) * 2 + far, fronts, toward
+        return #walls * 4 + math.min(furniture, 2) * 2 + farFrom(openings, x, y), fronts, toward
     end
 
-    --- The best hiding square of a room named `roomName`: { x, y, dir } with `dir` the wall the
-    --- box goes against, one whose front is clear, or nil when no square qualifies, or when the room already holds a mod
-    --- box (one box a room: a safe beside a lockbox reads as a stack). Ties go to a hash, so the
-    --- pick is stable per world.
-    function M.pickSpot(cells, salt, roomName)
-        for _, c in pairs(cells) do
-            if c.room == true and c.box == true then return nil end
+    -- ON FURNITURE (2026-11-27). The pieces a box of each kind may stand on, by the sprite's
+    -- GroupName and CustomName: a CustomName alone holds pieces a box hangs off (docs/31 2a).
+    -- Each was drawn with each box on it (scratch fit check, a vanity in game): a crate overhangs
+    -- a dresser, vanity, nightstand or low shelves; any box floats behind a one-square console
+    -- table (Long, Long Light, Long Dark Table). The footlocker and the safes stay
+    -- on the floor. Either kind fits a table two or more squares wide or a straight counter (a
+    -- corner counter's front is nearly always the next counter).
+    local SURFACE_TABLES = {
+        "Large Brown Table", "Large Dark Table", "Large Dark Oak Table", "Large Dark Wooden Table",
+        "Large Light Table", "Large Light Oak Table", "Large Oak Table", "Large Plastic Table",
+        "Large Simple Table", "Large Smooth Table", "Large White Table", "Large Wooden Table",
+        "Exceptional Large Table", "Mediocre Large Table", "Shoddy Large Table",
+        "Long Brown Table", "Long Dark Oak Table", "Long Metal Table", "Long Oak Table", "Long White Table",
+        "Birchwood Counter", "Dark Counter", "Green Counter", "Modern Counter", "Oak Counter",
+        "Steel Counter", "White Counter", "Wooden Counter", "Generic Shop Counter",
+        "Quality Crafted Counter", "Crafted Counter", "Poorly Crafted Counter", "Crude Metal Counter",
+    }
+    M.SURFACE_PIECES = {
+        lockbox = {
+            ["Lightwood Desk"] = true, ["Medical Desk"] = true, ["Office Desk"] = true, ["Office 2 Desk"] = true,
+            ["Office 3 Desk"] = true, ["Office 4 Desk"] = true, ["Office L Desk"] = true, ["Office L2 Desk"] = true,
+            ["Fancy Drawers"] = true, ["Fancy Oak Drawers"] = true, ["Dark Fancy Drawers"] = true,
+            ["Mirror And Drawers"] = true, ["Lit Mirror And Drawers"] = true,
+            ["Light Wood Drawers"] = true, ["Bedroom Drawers"] = true, ["Pale Drawers"] = true,
+            ["Low Shelves"] = true, ["Middle Shelves"] = true, ["Corner A Shelves"] = true, ["Corner B Shelves"] = true,
+        },
+        crate = { ["Wood Top Workbench"] = true, ["Red Mobile Tool Cabinet"] = true },
+    }
+    for _, kind in ipairs({ "lockbox", "crate" }) do
+        for i = 1, #SURFACE_TABLES do M.SURFACE_PIECES[kind][SURFACE_TABLES[i]] = true end
+    end
+    -- 31.6 % of the vanilla map's lockbox and crate stash rooms hold one of these pieces (census
+    -- of the 42.22.2 lotpacks: 6,689 of 21,041 lockbox rooms, 1,450 of 4,708 crate rooms), so at
+    -- a coin flip at most about 16 % of lockboxes and 15 % of crates stand on furniture.
+    M.SURFACE_SHARE = 0.5
+    M.SURFACE_LOW = 24
+    M.SURFACE_HIGH = 40
+
+    -- WHERE ON THE TOP (2026-11-28). A counter, dresser, vanity, nightstand or shelf top runs from
+    -- about 0.05 to 0.65 of its square back to front, a table, desk, workbench or tool cabinet top
+    -- the whole square (42.22.2 tileGeometry.txt and Tiles2x sprites, docs/31 2a), so a box on
+    -- one stands centred 0.35 or 0.5 from the piece's back (tools/dms-tiles.py SURFACE_DEPTHS).
+    -- Told apart by the sprite's CustomName, the last word of the piece's full name.
+    M.SHALLOW_TOPS = { Counter = true, Drawers = true, Shelves = true }
+
+    --- How deep the top of the piece named `name` ("Oak Counter") runs: "shallow" or "deep".
+    function M.surfaceDepth(name)
+        local custom = type(name) == "string" and string.match(name, "(%S+)%s*$") or nil
+        return M.SHALLOW_TOPS[custom] == true and "shallow" or "deep"
+    end
+
+    --- The tiles a box backed onto `dir` takes on the top of `top` ({ name, facing }, the piece's
+    --- full name and Facing): a shallow top runs from the piece's back, so a box turned off that
+    --- back takes the deep tiles, nearer its middle.
+    function M.surfaceDepthFacing(top, dir)
+        local depth = M.surfaceDepth(top.name)
+        if depth == "shallow" and top.facing ~= nil and OPPOSITE[top.facing] ~= dir then return "deep" end
+        return depth
+    end
+
+    --- The tile an opened box showing `name` takes when set down in the facing it shows: centred
+    --- on the top of `top` (surfaceDepthFacing), or against the floor's edge when `top` is nil.
+    --- Any other sprite, or a kind with no furniture tiles on a top, keeps `name`.
+    function M.setDownSprite(name, top)
+        local kind, opened = M.kindOfSprite(name)
+        if kind == nil or not opened then return name end
+        local i = boxTileIndex(name)
+        local dir = DIR_OF[(i - groupOf(kind, i).sealed) % M.GATE_FACINGS]
+        if top == nil then return M.gateSprite(kind, dir, true) end
+        return M.gateSprite(kind, dir, true, M.surfaceDepthFacing(top, dir)) or name
+    end
+
+    --- How well the furniture at x,y hides a box on its top: a score and the side the box backs
+    --- onto (the piece's back), or nil and why not. The score is the distance to the nearest
+    --- opening, plus 4 when a wall stands behind the piece.
+    function M.surfaceScore(cells, x, y, openings)
+        local c = at(cells, x, y)
+        local top = c ~= nil and c.room == true and c.top or nil
+        if type(top) ~= "table" then return nil, "no surface" end
+        local h = tonumber(top.h)
+        if h == nil or h < M.SURFACE_LOW or h > M.SURFACE_HIGH then return nil, "height" end
+        local f = top.facing
+        if STEP[f] == nil then return nil, "no facing" end
+        -- An opening on its own edge is never closed, so the square across it reports it too.
+        for i = 1, #ORDER do
+            local d = ORDER[i]
+            if not closed(cells, x, y, d) and hasOpening(cells, x + STEP[d][1], y + STEP[d][2]) then
+                return nil, "doorway"
+            end
         end
-        local openings = M.openingsOf(cells)
+        if closed(cells, x, y, f) then return nil, "front walled" end
+        if not walkable(at(cells, x + STEP[f][1], y + STEP[f][2])) then return nil, "front blocked" end
+        local back = OPPOSITE[f]
+        local walled = edge(cells, x, y, back, "w") and 4 or 0
+        return farFrom(openings, x, y) + walled, back
+    end
+
+    --- The best bare-floor square of the room: { x, y, dir, score } or nil.
+    local function floorSpot(cells, salt, roomName, openings)
         local snug = false
         if roomName == M.SNUG_ROOM then
             local tiles = 0
@@ -584,5 +722,41 @@ do
         end
         local k = 1 + math.floor(M.unit("d|" .. best.x .. "," .. best.y .. "|" .. tostring(salt)) * #bestFronts)
         return { x = best.x, y = best.y, dir = bestFronts[math.min(k, #bestFronts)], score = bestScore }
+    end
+
+    --- The best piece of furniture a box of `kind` may stand on: { x, y, dir, score, top } or nil.
+    local function surfaceSpot(cells, salt, kind, openings)
+        local pieces = M.SURFACE_PIECES[kind]
+        if pieces == nil then return nil end
+        local best, bestScore, bestTie, bestDir = nil, nil, nil, nil
+        for _, c in pairs(cells) do
+            if type(c.top) == "table" and pieces[c.top.name] == true then
+                local score, dir = M.surfaceScore(cells, c.x, c.y, openings)
+                if score ~= nil then
+                    local tie = M.unit("u|" .. c.x .. "," .. c.y .. "|" .. tostring(salt))
+                    if bestScore == nil or score > bestScore or (score == bestScore and tie < bestTie) then
+                        best, bestScore, bestTie, bestDir = c, score, tie, dir
+                    end
+                end
+            end
+        end
+        if best == nil then return nil end
+        return { x = best.x, y = best.y, dir = bestDir, score = bestScore, top = best.top }
+    end
+
+    --- Where a box of `kind` hides in a room named `roomName`: { x, y, dir, score, top }, `dir` the
+    --- side the box backs onto and `top` the cell's top when it stands on furniture (nil on the
+    --- floor, where `dir` is a wall whose front is clear). nil when no bare-floor square
+    --- qualifies, or when the room already holds a mod box (one box a room: a safe beside a
+    --- lockbox reads as a stack). Ties go to a hash, so the pick is stable per world.
+    function M.pickSpot(cells, salt, roomName, kind)
+        for _, c in pairs(cells) do
+            if c.room == true and c.box == true then return nil end
+        end
+        local openings = M.openingsOf(cells)
+        local spot = floorSpot(cells, salt, roomName, openings)
+        if spot == nil then return nil end
+        if M.unit("t|" .. spot.x .. "," .. spot.y .. "|" .. tostring(salt)) >= M.SURFACE_SHARE then return spot end
+        return surfaceSpot(cells, salt, kind, openings) or spot
     end
 end

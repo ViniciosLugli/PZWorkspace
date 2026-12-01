@@ -27,7 +27,7 @@
     "Sandbox_LugliDMS_SafeLockoutHours": "Blokada sejfu (godziny)",
     "Sandbox_LugliDMS_SafeLockoutHours_tooltip": "Przez ile godzin gry sejf z klawiaturą odrzuca każdy kod po zbyt wielu błędnych. Sejf z pokrętłem blokuje się na połowę tego czasu. Nigdy krócej niż minutę gry, nawet przy 0.",
     "Sandbox_LugliDMS_SafeAlarm": "Alarm sejfu",
-    "Sandbox_LugliDMS_SafeAlarm_tooltip": "Sejf z klawiaturą, który cię zablokuje lub którego nie uda się zewrzeć na krótko, włącza głośny alarm, który ściąga zombie z daleka.",
+    "Sandbox_LugliDMS_SafeAlarm_tooltip": "Sejf z klawiaturą, który cię zablokuje lub którego przewód zaiskrzy przy zwieraniu, włącza głośny alarm, który ściąga zombie z daleka.",
     "Sandbox_LugliDMS_CluesPerSafe": "Wskazówki na sejf",
     "Sandbox_LugliDMS_CluesPerSafe_tooltip": "Ile kartek ze wskazówką do kodu zostawia każdy sejf, w tym samym budynku albo przy zombie w pobliżu. Jedna kartka zostawia wiele możliwych kodów, dwie razem garść (od 3 do 10) do sprawdzenia, a żaden zestaw kartek nie zdradza całego kodu. 0: bez kartek, zostaje wiercenie, palnik, nasłuchiwanie pokrętła albo zwarcie klawiatury.",
     "Sandbox_LugliDMS_DebugLog": "Dziennik debugowania",

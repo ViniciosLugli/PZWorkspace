@@ -20,5 +20,13 @@
     "ContextMenu_LugliDMS_Route_torch": "Przetnij palnikiem",
     "ContextMenu_LugliDMS_Route_bypass": "Zewrzyj klawiaturę na krótko",
     "ContextMenu_LugliDMS_Route_battery": "Zasil klawiaturę",
-    "ContextMenu_LugliDMS_ReadNote": "Przeczytaj notatkę"
+    "ContextMenu_LugliDMS_ReadNote": "Przeczytaj notatkę",
+    "ContextMenu_LugliDMS_Admin_place": "Admin: postaw tu skrytkę",
+    "ContextMenu_LugliDMS_Admin": "Admin",
+    "ContextMenu_LugliDMS_Admin_show": "Pokaż jej łup",
+    "ContextMenu_LugliDMS_Admin_load": "Napełnij z torby w ręce",
+    "ContextMenu_LugliDMS_Admin_clear": "Przywróć jej własny łup",
+    "ContextMenu_LugliDMS_Admin_key": "Daj mi jej klucz",
+    "ContextMenu_LugliDMS_Admin_code": "Podaj mi jej kod",
+    "ContextMenu_LugliDMS_Admin_remove": "Usuń tę skrzynię"
 }

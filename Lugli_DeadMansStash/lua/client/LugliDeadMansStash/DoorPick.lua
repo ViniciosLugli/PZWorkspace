@@ -29,10 +29,9 @@ do
     local BAD = " <RGB:0.95,0.6,0.5> "
     local PLAIN = " <RGB:1,1,1> "
 
-    -- The pick's pins, as the box pick's work panel counts them (WorkPanel.lua LOOKS.pick).
-    M.DOOR_PICK_STEPS = 5
-
+    -- A red line over the head is on the console too: the text a player reports is the one to find.
     local function halo(player, text, good)
+        if not good and text ~= nil then M.log(PART, "said: " .. tostring(text)) end
         if HaloTextHelper == nil or player == nil or text == nil then return end
         pcall(function()
             if good then HaloTextHelper.addGoodText(player, text) else HaloTextHelper.addBadText(player, text) end
@@ -95,25 +94,28 @@ do
         if type(args) ~= "table" or args.id == nil then return end
         local h = holders[args.id]
         if h == nil then return end
+        -- The claim holds: the pick takes over the authority's length, and the try goes on.
+        if args.outcome == "claimed" then
+            M.adoptLength(h.action, args.seconds)
+            return
+        end
         holders[args.id] = nil
         if args.outcome == "refused" then
             if h.action ~= nil then
                 h.action.claimSent = false
                 h.action.refusedBy = args.reason or "IGUI_LugliDMS_Refused"
             end
+            M.traceRefusal(PART, args.reason, "door " .. tostring(args.id))
             halo(h.player, reasonText(args.reason), false)
             return
         end
         for _, name in ipairs(M.outcomeSounds({ route = "pick", outcome = args.outcome })) do
-            pcall(function() h.player:playSound(name) end)
+            M.playOwn(h.player, name)
         end
         if args.outcome == "opened" then
             M.doorPickLearn(h.player, h.door)
-            halo(h.player, M.T("IGUI_LugliDMS_DoorPicked", "The lock clicks. The door is unlocked."), true)
-        elseif args.outcome == "failed" then
-            local text = M.T("IGUI_LugliDMS_LockHolds", "The lock holds.")
-            text = text .. M.spentText(args.spent)
-            halo(h.player, text, false)
+            halo(h.player, M.T("IGUI_LugliDMS_DoorPicked", "The lock clicks. The door is unlocked.")
+                .. M.spentText(args.spent), true)
         end
     end
 
@@ -136,14 +138,24 @@ do
         return self.character:shouldBeTurning()
     end
 
+    --- The work's hooks (WorkPanel.lua), read at call time: a door is picked on the same pins,
+    --- steps and play as a box's lock. A hook that fails is a defect, never a stopped pick.
+    local function panel(name, self)
+        local fn = M[name]
+        if type(fn) ~= "function" then return end
+        local ok, err = pcall(fn, self)
+        if not ok then M.defect("WorkPanel", name .. " failed: " .. tostring(err)) end
+    end
+
+    --- The door wire's arguments with the play's score and its failed rounds, when there are any.
+    local function withPlay(self)
+        if type(M.withPlay) == "function" then return M.withPlay(self, self.args) end
+        return self.args
+    end
+
     function ISLugliDMSDoorPickAction:update()
         self.character:faceThisObject(self.door)
-        local step = math.min(M.DOOR_PICK_STEPS, math.floor(self:getJobDelta() * (M.DOOR_PICK_STEPS + 1)))
-        if step > self.step then
-            self.step = step
-            local name = M.routeSound("pick", nil, "step")
-            if name ~= nil then pcall(function() self.character:playSound(name) end) end
-        end
+        panel("workTick", self)
     end
 
     function ISLugliDMSDoorPickAction:start()
@@ -163,16 +175,21 @@ do
         if check.ok then
             local obj, model = M.handModelOf(check.tool)
             if model ~= nil then self:setOverrideHandModelsString(model, nil) else self:setOverrideHandModels(obj, nil) end
+            self.playOf = check.play
         end
+        if self.refusedBy == nil then panel("workOpen", self) end
     end
 
     function ISLugliDMSDoorPickAction:stop()
+        panel("workClose", self)
         if self.claimSent then
             self.claimSent = false
             holders[self.id] = nil
-            M.doorSend(self.character, M.DOOR_RELEASE, self.args)
+            -- With its failed rounds: a pick put down after an overset pin still pays for it.
+            M.doorSend(self.character, M.DOOR_RELEASE, withPlay(self))
         end
         if self.stoppedBy ~= nil then
+            M.traceRefusal(PART, self.stoppedBy, "stopped the pick on door " .. tostring(self.id))
             halo(self.character, reasonText(self.stoppedBy), false)
             self.stoppedBy = nil
         end
@@ -180,10 +197,11 @@ do
     end
 
     function ISLugliDMSDoorPickAction:perform()
+        panel("workClose", self)
         if self.claimSent then
             self.claimSent = false
             holders[self.id] = { player = self.character, door = self.door }
-            M.doorSend(self.character, M.DOOR_SUBMIT, self.args)
+            M.doorSend(self.character, M.DOOR_SUBMIT, withPlay(self))
         end
         ISBaseTimedAction.perform(self)
     end
@@ -191,10 +209,15 @@ do
     function ISLugliDMSDoorPickAction:new(character, door)
         local o = ISBaseTimedAction.new(self, character)
         o.door = door
-        o.step = 0
+        -- The work reads a box action's routeId and obj: a door is picked as a lock is,
+        -- standing, the hands at the lock whether they work or rest.
+        o.routeId, o.obj = "pick", door
+        o.workStyle = { anim = "Loot", wait = "Loot", lootPosition = "" }
         o.stopOnWalk = true
         o.stopOnRun = true
         o.stopOnAim = true
+        -- On the sandbox as it is now: the door claim re-reads it too (Config.lua).
+        M.refreshConfig()
         local check = M.doorPickCheck(character, door, false)
         local seconds = (check.ok and M.finite(check.seconds)) or 1
         o.maxTime = math.max(1, math.floor(seconds * M.ACTION_UNITS_PER_SECOND))
@@ -202,8 +225,17 @@ do
         return o
     end
 
+    --- Is this survivor's pick of this door queued or running?
+    local function pickingDoor(player, door)
+        local q = ISTimedActionQueue.getTimedActionQueue(player)
+        for _, a in ipairs(q ~= nil and q.queue or {}) do
+            if a.Type == "ISLugliDMSDoorPickAction" and a.door == door then return true end
+        end
+        return false
+    end
+
     --- Say now why it cannot be done, else walk to the survivor's side of the door and pick it.
-    --- True when the pick was queued.
+    --- True when the pick was queued, or is already.
     function M.startDoorPick(player, door)
         if player == nil or door == nil then return false end
         local check = M.doorPickCheck(player, door, false)
@@ -211,6 +243,10 @@ do
             halo(player, reasonText(check.reason), false)
             return false
         end
+        -- THE SAME PICK CHOSEN AGAIN IS LEFT RUNNING, as a box route is (Actions.startRoute): the
+        -- walk clears the queue, and a restart would release the claim and claim again inside the
+        -- authority's rate limit.
+        if pickingDoor(player, door) then return true end
         if not luautils.walkAdjWindowOrDoor(player, door:getSquare(), door) then
             halo(player, reasonText("IGUI_LugliDMS_TooFar"), false)
             return false

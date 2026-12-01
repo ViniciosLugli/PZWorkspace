@@ -27,7 +27,7 @@
     "Sandbox_LugliDMS_SafeLockoutHours": "金庫のロック時間(時間)",
     "Sandbox_LugliDMS_SafeLockoutHours_tooltip": "番号を間違えすぎたあと、テンキー式金庫がすべての番号を受け付けなくなるゲーム内の時間数。ダイヤル式金庫はその半分だけロックされる。0でもゲーム内1分より短くはならない。",
     "Sandbox_LugliDMS_SafeAlarm": "金庫の警報",
-    "Sandbox_LugliDMS_SafeAlarm_tooltip": "テンキー式金庫がロックされたり、直結に失敗したりすると、大きな警報が鳴り、遠くのゾンビまで引き寄せる。",
+    "Sandbox_LugliDMS_SafeAlarm_tooltip": "テンキー式金庫がロックされたり、直結中に配線から火花が出たりすると、大きな警報が鳴り、遠くのゾンビまで引き寄せる。",
     "Sandbox_LugliDMS_CluesPerSafe": "金庫ごとの手がかりの数",
     "Sandbox_LugliDMS_CluesPerSafe_tooltip": "各金庫が暗証番号のヒントを書いたメモを何枚残すか。同じ建物の中か近くのゾンビが持っている。メモ1枚だけではまだ多くの番号があり得るが、2枚そろえば試す候補は数個(3から10)になる。どのメモを組み合わせても番号全体はわからない。0:メモなし。ドリル、プロパントーチ、ダイヤル破り、テンキーの直結で開けるしかない。",
     "Sandbox_LugliDMS_DebugLog": "デバッグログ",

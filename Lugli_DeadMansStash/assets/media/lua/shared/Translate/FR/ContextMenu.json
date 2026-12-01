@@ -20,5 +20,13 @@
     "ContextMenu_LugliDMS_Route_torch": "Découper au chalumeau",
     "ContextMenu_LugliDMS_Route_bypass": "Court-circuiter le clavier",
     "ContextMenu_LugliDMS_Route_battery": "Alimenter le clavier",
-    "ContextMenu_LugliDMS_ReadNote": "Lire la note"
+    "ContextMenu_LugliDMS_ReadNote": "Lire la note",
+    "ContextMenu_LugliDMS_Admin_place": "Admin : poser une cachette ici",
+    "ContextMenu_LugliDMS_Admin": "Admin",
+    "ContextMenu_LugliDMS_Admin_show": "Voir son butin",
+    "ContextMenu_LugliDMS_Admin_load": "Remplir avec le sac en main",
+    "ContextMenu_LugliDMS_Admin_clear": "Revenir à son propre butin",
+    "ContextMenu_LugliDMS_Admin_key": "Donne-moi sa clé",
+    "ContextMenu_LugliDMS_Admin_code": "Dis-moi son code",
+    "ContextMenu_LugliDMS_Admin_remove": "Retirer cette caisse"
 }

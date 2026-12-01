@@ -13,6 +13,7 @@
 require "LugliDeadMansStash/Core"
 require "LugliDeadMansStash/Config"
 require "LugliDeadMansStash/Spots"
+require "LugliDeadMansStash/Rounds"
 
 LugliDeadMansStash = LugliDeadMansStash or {}
 
@@ -49,16 +50,17 @@ do
     -- call time; an intact item of any listed type or tag opens the route, items tried first.
     -- xp.perk is a Perks field name; World.lua resolves it and owns the claw's nail salvage.
     -- damage is full brute force (the BruteDamage setting), brute = "light" the light level.
-    -- wear: World damages the tool. chance: base + step * (perk - from), capped at max, the odds
-    -- the authority's roll opens it; jams: a failed roll jams the lock. A key route takes no tool.
+    -- wear: World damages the tool. A cleared session always opens: nothing is rolled. knack:
+    -- how practised the hands are, base + step * (perk - from) capped at max, which only eases
+    -- the game (playOf: fewer pins, wider bands). A key route takes no tool.
     -- traits: any one of them is required; maxTier and minPerk bound who and what it opens.
     -- wrecks: the route tears the box open, so it can never be carried away after (Carry.lua);
     -- every other route undoes or breaks only the lock.
-    -- spends: by item full type, what a failed roll does to the tool when it is one of them: "use"
-    -- uses it up, "wear" takes one condition and uses it up at its last, as Neat Lockpicking's own
-    -- picks do (Gates.spendPick). skill: XP in another perk on an opened and on a failed roll; a
-    -- perk no loaded mod defines trains nothing. chance.perks: odds added per level of each perk;
-    -- chance.tools: odds added by the tool's full type.
+    -- spends: by item full type, what a session with a failed round (an overset pin) does to the
+    -- tool when it is one of them, once a session: "use" uses it up, "wear" takes one condition
+    -- and uses it up at its last, as Neat Lockpicking's own picks do (Gates.spendPick). skill: XP
+    -- in another perk on an opened route; a perk no loaded mod defines trains nothing.
+    -- knack.perks: added per level of each perk; knack.tools: added by the tool's full type.
     M.ROUTES = {
         pry = {
             seconds = 12, noise = 8, damage = false, wear = true,
@@ -78,17 +80,17 @@ do
             seconds = 1, noise = 0, damage = false, key = true,
         },
         pick = {
-            seconds = 15, noise = 1, damage = false, finesse = true, jams = true,
+            seconds = 15, noise = 1, damage = false, finesse = true,
             -- Neat Lockpicking's store and handmade picks before a paperclip, the screwdriver last.
             items = { "NeatLockpicking.Lockpick", "NeatLockpicking.HandmadeLockpick", "Base.Paperclip" },
             tools = { "SCREWDRIVER" },
             spends = { ["Base.Paperclip"] = "use", ["NeatLockpicking.HandmadeLockpick"] = "use",
                        ["NeatLockpicking.Lockpick"] = "wear" },
             traits = { "BURGLAR", M.LOCKSMITH_TRAIT },
-            chance = { perk = "Nimble", base = 0.30, from = 0, step = 0.07, max = 0.9,
+            knack = { perk = "Nimble", base = 0.30, from = 0, step = 0.07, max = 0.9,
                 perks = { Lockpicking = 0.05 }, tools = { ["NeatLockpicking.Lockpick"] = 0.10 } },
             xp = { perk = "Nimble", amount = 4 },
-            skill = { perk = "Lockpicking", opened = 20, failed = 2 },
+            skill = { perk = "Lockpicking", opened = 20 },
         },
         force = {
             seconds = 6, noise = 9, damage = false, brute = "light", wear = true,
@@ -104,10 +106,10 @@ do
             tools = { "BOLT_CUTTERS" },
         },
         snap = {
-            seconds = 8, noise = 10, damage = false,
+            seconds = 8, noise = 10, damage = false, wear = true,
             tools = { "CROWBAR" },
             minPerk = { perk = "Strength", level = 4 },
-            chance = { perk = "Strength", entry = 0.15, base = 0.4, from = 5, step = 0.05, max = 1 },
+            knack = { perk = "Strength", entry = 0.15, base = 0.4, from = 5, step = 0.05, max = 1 },
             xp = { perk = "Strength", amount = 3 },
         },
 
@@ -117,10 +119,11 @@ do
         -- fresh: the work is never saved, a put-down try starts over. consumes: items one try
         -- uses up whatever the outcome, each with the refusal when it is missing. fuel: blow torch
         -- uses a try burns. burn: the odds each paper, money and food item burns, and the lower
-        -- odds for its profession. alarm: a failed roll trips the alarm and a lockout.
+        -- odds for its profession. alarm: a session with a failed round (a sparked wire) trips
+        -- the alarm, and a lockout when it did not open.
         -- wearsSession: World wears the tool on every session, a put-down one included.
-        -- chance.traits adds per held trait; chance.fromFloor counts levels over minPerk's floor.
-        -- chance.entry: the odds at the floor itself, one level before base; burn.step: what each
+        -- knack.traits adds per held trait; knack.fromFloor counts levels over minPerk's floor.
+        -- knack.entry: the knack at the floor itself, one level before base; burn.step: what each
         -- level of burn.perk over burn.from takes off the burn odds.
         -- Half a second: the code was typed in its window, so the submit is only the handle turning
         -- (4 s until 2026-11-19, when the user found the wait after OK strange).
@@ -130,7 +133,7 @@ do
         manipulate = {
             seconds = 15, noise = 0, damage = false, lockout = true, fresh = true, hears = true,
             items = { "Base.Stethoscope" },
-            chance = { perk = "Nimble", base = 0.40, from = 0, step = 0.05, max = 0.9,
+            knack = { perk = "Nimble", base = 0.40, from = 0, step = 0.05, max = 0.9,
                 traits = { KEEN_HEARING = 0.15, HARD_OF_HEARING = -0.30, BURGLAR = 0.25, [M.LOCKSMITH_TRAIT] = 0.30 } },
             xp = { perk = "Nimble", amount = 3 },
         },
@@ -140,7 +143,7 @@ do
             items = { "Base.HandDrill" }, tools = { "DRILL_METAL" },
         },
         torch = {
-            seconds = 60, noise = 6, damage = false, fuel = 4, wrecks = true,
+            seconds = 60, noise = 6, damage = false, fuel = 2, wrecks = true,
             items = { "Base.BlowTorch" }, tools = { "BLOW_TORCH" },
             minPerk = { perk = "MetalWelding", level = 3, profession = "METALWORKER", professionLevel = 0,
                 reason = M.REASON_NEEDS_METALWORKING },
@@ -154,7 +157,7 @@ do
             consumes = { { item = "Base.ElectronicsScrap", reason = M.REASON_NO_SCRAP } },
             minPerk = { perk = "Electricity", level = 3, profession = "ELECTRICIAN", professionLevel = 1,
                 reason = M.REASON_NEEDS_ELECTRICITY },
-            chance = { perk = "Electricity", entry = 0.15, base = 0.40, fromFloor = true, step = 0.10, max = 0.9 },
+            knack = { perk = "Electricity", entry = 0.15, base = 0.40, fromFloor = true, step = 0.10, max = 0.9 },
             xp = { perk = "Electricity", amount = 5 },
         },
         battery = {
@@ -164,7 +167,8 @@ do
     }
 
     -- THE GATE KINDS. containers maps an exact container type to its base tier; routes is the
-    -- fixed order the menu lists them in. Every container is one of the mod's own boxes
+    -- fixed order the menu lists them in; keyItem is a keyed box's key, its rubber head the box's
+    -- colour. Every container is one of the mod's own boxes
     -- (Spots.GATE_BOXES): no map container is ever a gate, so where a stash sits is always this
     -- mod's choice.
     M.KINDS = {
@@ -175,10 +179,12 @@ do
         lockbox = {
             containers = { [M.GATE_BOXES.lockbox.container] = 1 },
             routes = { "key", "pick", "force", "jimmy" },
+            keyItem = "LugliDMS.KeyLockbox",
         },
         footlocker = {
             containers = { [M.GATE_BOXES.footlocker.container] = 1 },
             routes = { "key", "cut", "snap" },
+            keyItem = "LugliDMS.KeyFootlocker",
         },
         -- A safe starts a tier up. keypad: its code and bypass need power.
         dialsafe = {
@@ -231,9 +237,103 @@ do
     M.REASON_TOOL_BROKEN = "IGUI_LugliDMS_ToolBroken"
     M.REASON_NO_KEY = "IGUI_LugliDMS_NoKey"
     M.REASON_WRONG_KEY = "IGUI_LugliDMS_WrongKey"
-    M.REASON_JAMMED = "IGUI_LugliDMS_Jammed"
-    -- The odds a failed roll on a route that jams leaves the lock jammed for good.
-    M.JAM_CHANCE = 0.05
+
+    -- WHAT PLAYING THE WORK BUYS (Rounds.lua), at a score q of 1, linear in q, 0 at q 0: the closing
+    -- noise's factor, the chance the tool's wear is skipped, the q from which brute force is one
+    -- level lighter, the q from which the claw salvages one nail more, the burn chance's share
+    -- taken off. quantum: the steps q is counted in. Every route keeps its numbers at q 0. No
+    -- score moves whether a cleared session opens: it always does.
+    M.PLAY = { noise = 0.7, wear = 0.5, gentle = 0.8, salvage = 0.8, burn = 0.5, quantum = 0.05 }
+    -- The most failed rounds a session's `fails` counts (playFails): a failed round costs once a
+    -- session whatever the count, so the bound only keeps a forged number finite.
+    M.PLAY_FAILS_MAX = 99
+    -- The fastest a played session may run, as a share of its shortest honest length
+    -- (Rounds.roundShortest): a release is credited no more work than this pace allows
+    -- (World.lua). It stays over the authority's submit floor (World.SUBMIT_FLOOR 0.7, less its slack).
+    M.PLAY_FASTEST = 0.85
+    -- How long a claim lives in multiplayer, as a multiple of the route's seconds plus a pad:
+    -- played work stands while the player waits, so a claim outlives it by far. The client puts
+    -- the work down itself PLAY_CLAIM_MARGIN seconds before (WorkPanel.lua), keeping its progress.
+    M.PLAY_CLAIM_SPAN, M.PLAY_CLAIM_PAD, M.PLAY_CLAIM_MARGIN = 4, 60, 5
+
+    --- The seconds a multiplayer claim on a route of `seconds` lives (World.lua, Doors.lua).
+    function M.playClaimSeconds(seconds)
+        return math.max(0, M.finite(seconds) or 0) * M.PLAY_CLAIM_SPAN + M.PLAY_CLAIM_PAD
+    end
+
+    -- The most of vanilla's lengthening (ISBaseTimedAction.adjustMaxTime: unhappy, drunk, hurt
+    -- hands, body temperature) a claim is held for: the client says how much slower its survivor
+    -- works, and a forged answer holds a box no longer than this many times its route's seconds.
+    M.PLAY_SLOWEST = 4
+
+    --- The seconds of play a claim on a route of `seconds` covers, for a survivor `slow` times
+    --- slower than the route (the claim's `slow`, clamped to 1..PLAY_SLOWEST).
+    function M.playClaimLength(seconds, slow)
+        return math.max(0, M.finite(seconds) or 0) * M.clamp(M.finite(slow) or 1, 1, M.PLAY_SLOWEST)
+    end
+
+    -- THE WORK'S CLOCK, in real ms with the game's pauses left out: a paused game runs no timed
+    -- action, so the play, its rests and the authority's claim all stand still through a pause
+    -- (WorkPanel.lua, World.lua). Real ms, so the game's fast-forward never changes it.
+    local pausedMs, frameMs = 0, nil
+    local function wallMs()
+        return getTimestampMs ~= nil and getTimestampMs() or 0
+    end
+    function M.workNowMs()
+        return wallMs() - pausedMs
+    end
+    M.addHandler(PART, "OnTickEvenPaused", function()
+        local t = wallMs()
+        if frameMs ~= nil and isGamePaused() then pausedMs = pausedMs + math.max(0, t - frameMs) end
+        frameMs = t
+    end)
+
+    local PLAY_NOISE = { pry = true, force = true, claw = true, jimmy = true }
+    local PLAY_WEAR = { pry = true, force = true, claw = true, smash = true, cut = true, snap = true, drill = true }
+    -- Force already breaks at Light, the floor a gentle try stops at, so only the smash gets gentler.
+    local PLAY_GENTLE = { smash = true }
+    local PLAY_SALVAGE = { claw = true }
+    local PLAY_BURN = { torch = true }
+    -- The game's ease by the box's tier, on the routes a tier makes harder; a pick's ease with a
+    -- tool that is not a pick (the screwdriver).
+    local PLAY_TIERED = { pick = true, snap = true, manipulate = true, bypass = true }
+    local PLAY_TIER_EASE = { 1.15, 1, 0.85 }
+    local PLAY_MAKESHIFT_EASE = 0.85
+    -- How loud a hears route's contact sounds to this ear.
+    local PLAY_CUE_KEEN, PLAY_CUE_HARD = 1.5, 0.5
+
+    --- The score a client sent, as the authority counts it: a finite number clamped to 0..1 and
+    --- floored to the quantum; anything else 0.
+    function M.playQ(v)
+        v = M.finite(v)
+        if v == nil then return 0 end
+        return math.floor(M.clamp(v, 0, 1) / M.PLAY.quantum + 1e-6) * M.PLAY.quantum
+    end
+
+    --- The failed rounds a client says its session had, as the authority counts them: a finite
+    --- number floored and held to 0..PLAY_FAILS_MAX; anything else 0. Client-reported, as the
+    --- score is: a forged client can say 0 (docs/31 section 7d).
+    function M.playFails(v)
+        v = M.finite(v)
+        if v == nil then return 0 end
+        return math.floor(M.clamp(v, 0, M.PLAY_FAILS_MAX))
+    end
+
+    --- What a score buys on a route: { q, noise, wearSkip, gentle, salvage, burn },
+    --- neutral (noise 1, wearSkip 0, gentle false, salvage 0, burn 1) at q 0 and on
+    --- any route the effect does not name. q is playQ's: a client's raw value goes through it first.
+    function M.playEffect(routeId, q)
+        local P = M.PLAY
+        local function on(set) return set[routeId] == true and q or 0 end
+        return {
+            q = q,
+            noise = 1 - (1 - P.noise) * on(PLAY_NOISE),
+            wearSkip = P.wear * on(PLAY_WEAR),
+            gentle = PLAY_GENTLE[routeId] == true and q >= P.gentle,
+            salvage = (PLAY_SALVAGE[routeId] == true and q >= P.salvage) and 1 or 0,
+            burn = 1 - P.burn * on(PLAY_BURN),
+        }
+    end
     M.REASON_NEEDS_TRAIT = "IGUI_LugliDMS_NeedsTrait"
     M.REASON_TOO_STURDY = "IGUI_LugliDMS_TooSturdy"
     M.REASON_TOO_WEAK = "IGUI_LugliDMS_TooWeak"
@@ -309,13 +409,13 @@ do
         return ok and full or nil
     end
 
-    --- What a failed roll does to `tool` on a route: "use", "wear" or false.
+    --- What a session with a failed round does to `tool` on a route: "use", "wear" or false.
     function M.spendKind(def, tool)
         if def == nil or type(def.spends) ~= "table" then return false end
         return def.spends[fullTypeOf(tool) or ""] or false
     end
 
-    --- What a failed roll's halo adds for a spend kind: "" for none.
+    --- What a spent tool's halo adds for a spend kind: "" for none.
     function M.spentText(kind)
         if kind == "wear" then return " " .. M.T("IGUI_LugliDMS_PickWorn", "The lockpick wears down.") end
         if kind == "use" then return " " .. M.T("IGUI_LugliDMS_ClipSpent", "The tool is used up.") end
@@ -324,17 +424,13 @@ do
 
     --- WHAT A ROUTE'S LIST SAYS OF IT, as data, so the menu, the inspect window and the door pick
     --- never disagree: whole seconds (at least 1, of the work still to do when `left`), noise in
-    --- tiles, the odds as a whole percent (100 for no roll), and the warnings that apply.
+    --- tiles, and the warnings that apply. No odds: a cleared session always opens.
     function M.routeFacts(route)
-        local chance = M.finite(route.chance) or 1
-        local rolls = chance < 1
         return {
             seconds = math.max(1, math.floor((M.finite(route.seconds) or 0) + 0.5)),
             left = route.resumed == true,
             noise = math.max(0, M.finite(route.noise) or 0),
-            chance = math.floor(chance * 100 + 0.5),
-            jams = rolls and route.jams == true,
-            spends = rolls and (route.spends == "wear" or route.spends == "use") and route.spends or nil,
+            spends = (route.spends == "wear" or route.spends == "use") and route.spends or nil,
             wrecks = route.wrecks == true,
             breaks = (route.damage == true or route.brute ~= nil) and (M.finite(M.cfg("BruteDamage")) or 1) > 1,
             alarm = route.alarm == true,
@@ -347,14 +443,10 @@ do
         local PLAIN, BAD = " <RGB:1,1,1> ", " <RGB:0.95,0.6,0.5> "
         local function line(c, s) return c .. s .. " <LINE> " end
         local text = ""
-        if f.chance < 100 then
-            text = text .. line(PLAIN, M.T("Tooltip_LugliDMS_Chance", "Chance") .. ": " .. f.chance .. "%")
-        end
-        if f.jams then text = text .. line(BAD, M.T("Tooltip_LugliDMS_MayJam", "A failed try can jam the lock")) end
         if f.spends == "wear" then
-            text = text .. line(BAD, M.T("Tooltip_LugliDMS_Wears", "A failed try wears the lockpick down"))
+            text = text .. line(BAD, M.T("Tooltip_LugliDMS_Wears", "A pin pushed too far wears the lockpick down"))
         elseif f.spends == "use" then
-            text = text .. line(BAD, M.T("Tooltip_LugliDMS_Spends", "A failed try uses up the tool"))
+            text = text .. line(BAD, M.T("Tooltip_LugliDMS_Spends", "A pin pushed too far uses up the tool"))
         end
         if f.wrecks then
             text = text .. line(BAD, M.T("Tooltip_LugliDMS_Wrecks", "Wrecks the box: it can't be carried away after"))
@@ -369,13 +461,13 @@ do
         end
         if f.breaks then text = text .. line(BAD, M.T("Tooltip_LugliDMS_Damage", "Fragile things inside may break")) end
         if f.alarm then
-            text = text .. line(BAD, M.T("Tooltip_LugliDMS_Alarm", "A failed try sets off the alarm and locks it"))
+            text = text .. line(BAD, M.T("Tooltip_LugliDMS_Alarm", "A sparked wire sets off the alarm"))
         end
         if f.burns then text = text .. line(BAD, M.T("Tooltip_LugliDMS_Burns", "Paper, money and food inside may burn")) end
         return text
     end
 
-    --- A failed roll's cost to the tool: "wear" takes one condition; "use", or a worn pick at its
+    --- A failed round's cost to the tool: "wear" takes one condition; "use", or a worn pick at its
     --- last, removes it from its container, mirrored to the clients in multiplayer.
     function M.spendPick(tool, kind)
         if tool == nil or (kind ~= "use" and kind ~= "wear") then return end
@@ -409,11 +501,46 @@ do
         return ok and M.finite(v) or 0
     end
 
-    --- The first usable (by default intact) item of any listed full type or tag, else (nil, the
-    --- first one held that is not usable).
+    --- Is `item` of one of the listed full types or tags?
+    local function isTool(item, tags, items)
+        local okT, fullType = pcall(function() return item:getFullType() end)
+        if okT then
+            for i = 1, #items do
+                if fullType == items[i] then return true end
+            end
+        end
+        if ItemTag == nil then return false end
+        for i = 1, #tags do
+            local tag = ItemTag[tags[i]]
+            if tag ~= nil then
+                local ok, yes = pcall(function() return item:hasTag(tag) end)
+                if ok and yes == true then return true end
+            end
+        end
+        return false
+    end
+
+    --- The usable (by default intact) tool in the main hand unless a better listed full type is
+    --- carried, else the first of any listed full type or tag, else (nil, the first one held that is
+    --- not usable). The listed full types are in order of preference, the tags after them: the tool
+    --- the survivor works with is the one worn, spent and eased with, but a screwdriver in hand
+    --- never takes a lockpick's place.
     local function findTool(player, tags, items, usable)
         usable = usable or notBroken
         local inv = inventoryOf(player)
+        local okH, held = pcall(function() return player:getPrimaryHandItem() end)
+        if okH and held ~= nil and isTool(held, tags, items) then
+            local okU, fits = pcall(usable, held)
+            if okU and fits == true then
+                local okT, fullType = pcall(function() return held:getFullType() end)
+                for i = 1, #items do
+                    if okT and fullType == items[i] then break end
+                    local ok, better = pcall(function() return inv:getFirstTypeEvalRecurse(items[i], usable) end)
+                    if inv ~= nil and ok and better ~= nil then return better, nil end
+                end
+                return held, nil
+            end
+        end
         if inv == nil then return nil, nil end
         for i = 1, #items do
             local ok, item = pcall(function() return inv:getFirstTypeEvalRecurse(items[i], usable) end)
@@ -528,14 +655,6 @@ do
         return math.max(0, untilHour - now)
     end
 
-    --- " #12" for a box numbered 12 (Gating.numberGate), "" for one with none: what a box's
-    --- title, its key's name and its notes' names end in.
-    function M.numberSuffix(no)
-        local n = tonumber(no)
-        if n == nil then return "" end
-        return " #" .. tostring(math.floor(n))
-    end
-
     --- 1..3 for an eligible container type, nil otherwise.
     function M.tierFor(containerType, roomName)
         local kind = M.kindForContainer(containerType)
@@ -622,10 +741,11 @@ do
         return mp.level
     end
 
-    --- The odds the authority's roll opens it with `tool`: 1 for a route without a chance.
-    local function chanceOf(player, def, tool)
-        local c = def.chance
-        if c == nil then return 1 end
+    --- How practised this player's hands are at the route with `tool`, 0..max: it eases the
+    --- game and nothing else. nil for a route without a knack.
+    local function knackOf(player, def, tool)
+        local c = def.knack
+        if c == nil then return nil end
         local from = c.from
         if c.fromFloor then from = perkFloor(player, def.minPerk) + (c.entry ~= nil and 1 or 0) end
         local level = perkLevel(player, c.perk)
@@ -643,13 +763,12 @@ do
         return M.clamp(v, 0, c.max)
     end
 
-    -- A route's tool, odds and time factor, for the door pick (Doors.lua) to take as a box's are.
+    -- A route's tool and time factor, for the door pick (Doors.lua) to take as a box's are.
     function M.findRouteTool(player, routeId)
         local def = M.ROUTES[routeId]
         if def == nil then return nil end
         return (findTool(player, def.tools or {}, def.items or {}))
     end
-    function M.routeChance(player, routeId, tool) return chanceOf(player, M.ROUTES[routeId], tool) end
     function M.routeTimeFactor(player, routeId) return timeFactor(player, routeId, M.ROUTES[routeId]) end
 
     --- The odds a torch burns each paper, money and food item, for this player; 0 for any other route.
@@ -660,6 +779,37 @@ do
         if b.perk ~= nil then v = v - b.step * math.max(0, perkLevel(player, b.perk) - b.from) end
         return math.max(0, v)
     end
+
+    local function listed(list, value)
+        if list == nil or value == nil then return false end
+        for i = 1, #list do
+            if list[i] == value then return true end
+        end
+        return false
+    end
+
+    --- How this player's game plays on a route (Rounds.lua): { ease, cue }. Ease grows with exactly
+    --- what makes the route faster (its time factor), the hands surer (its knack) or a torch cleaner (its
+    --- burn odds), falls with a makeshift pick and a sturdier box (`tier`, nil for none); cue is
+    --- how clearly a hears route's contact is heard (its window and its ripple).
+
+    local function playOf(player, routeId, def, tool, tier)
+        local ease = 1 / timeFactor(player, routeId, def)
+        if def.knack ~= nil then ease = ease * (0.5 + knackOf(player, def, tool)) end
+        if def.burn ~= nil then ease = ease * (1 + (def.burn.chance - burnOf(player, def)) / def.burn.chance) end
+        if routeId == "pick" and tool ~= nil and not listed(def.items, fullTypeOf(tool)) then
+            ease = ease * PLAY_MAKESHIFT_EASE
+        end
+        if PLAY_TIERED[routeId] then ease = ease * (PLAY_TIER_EASE[tier] or 1) end
+        local cue = 1
+        if def.hears and hasTrait(player, "KEEN_HEARING") then
+            cue = PLAY_CUE_KEEN
+        elseif def.hears and hasTrait(player, "HARD_OF_HEARING") then
+            cue = PLAY_CUE_HARD
+        end
+        return { ease = M.clamp(ease, M.PLAY_EASE_MIN, M.PLAY_EASE_MAX), cue = cue }
+    end
+    function M.routePlay(player, routeId, tool, tier) return playOf(player, routeId, M.ROUTES[routeId], tool, tier) end
 
     --- The items one try uses up, or nil and the refusal for the first one missing.
     local function findConsumed(player, list)
@@ -696,7 +846,6 @@ do
             return refuse(routeId, M.REASON_NOT_SEALED)
         end
         if not routeOfKind(md.kind, routeId) then return refuse(routeId, M.REASON_UNKNOWN_ROUTE) end
-        if def.jams and md.jammed == true then return refuse(routeId, M.REASON_JAMMED) end
         if def.lockout and M.lockedFor(md) > 0 then return refuse(routeId, M.REASON_LOCKED_OUT) end
         if M.KINDS[md.kind].keypad then
             local powered = M.keypadPowered(md, square)
@@ -753,18 +902,17 @@ do
         local skill = nil
         if def.skill ~= nil then skill = { perk = def.skill.perk, opened = def.skill.opened, failed = def.skill.failed } end
         return {
-            ok = true, id = routeId, seconds = seconds, resumed = saved > 0, noise = math.floor(noise + 0.5),
+            ok = true, id = routeId, seconds = seconds, saved = saved, resumed = saved > 0, noise = math.floor(noise + 0.5),
             damage = def.damage, brute = def.brute, wear = def.wear == true, tool = tool, key = key, xp = xp,
-            chance = chanceOf(player, def, tool), spends = M.spendKind(def, tool), skill = skill,
-            jams = def.jams == true and not hasTrait(player, M.LOCKSMITH_TRAIT),
+            knack = knackOf(player, def, tool), spends = M.spendKind(def, tool), skill = skill,
             code = def.code == true, resumes = not def.fresh, consumes = consumes, fuel = fuel,
             burn = burnOf(player, def), alarm = def.alarm == true, wearsSession = def.wearsSession == true,
-            wrecks = def.wrecks == true,
+            wrecks = def.wrecks == true, play = playOf(player, routeId, def, tool, md.tier),
         }
     end
 
-    -- THE REST IN THE WORK (WorkPanel.lua offers it, World.lua honours it). A drill gathers one
-    -- second of heat a second of drilling, up to `heatUp`, where it is red; at rest, put down or
+    -- THE REST IN THE WORK (WorkPanel.lua offers it in the game window, World.lua honours it). A drill gathers one
+    -- second of heat a second the hands are on it, up to `heatUp`, where it is red; at rest, put down or
     -- walked away from, it cools as hot metal does, heat * exp(-seconds / tau), so a short rest
     -- leaves it warm and the next red comes sooner. A finishing session that ran red longer than
     -- `grace` seconds in one run wears it `extraWear` more. A torch's seam reaches the contents at `from`
@@ -774,11 +922,12 @@ do
     -- the work second each began; the authority honours them only when its own clock shows them
     -- all paid on top of the submit floor, and otherwise counts none. A rest can only take a
     -- wear away down to the route's own one, or lower the burn chance; it never shortens the
-    -- floor, adds progress or opens anything, and is never credited as work. A red or a near seam
-    -- left `grace` seconds without a rest stops the work on the client, progress kept.
+    -- floor, adds progress or opens anything, and is never credited as work. The client also sends
+    -- the seconds it drilled, its rests placed on that clock: the drill heats over those, never
+    -- more than the claim's work, and with none or junk over all of the work.
     M.WORK_CHOICES = {
-        drill = { heatUp = 60, tau = 1.67, cold = 3, max = 8, maxRest = 120, extraWear = 1, grace = 6 },
-        torch = { from = 0.75, pause = 8, max = 8, maxRest = 120, burnFactor = 0.5, grace = 6 },
+        drill = { heatUp = 24, tau = 1.67, cold = 3, max = 8, maxRest = 120, extraWear = 1, grace = 6 },
+        torch = { from = 0.75, pause = 4, max = 8, maxRest = 120, burnFactor = 0.5 },
     }
 
     --- The heat a drill keeps after `seconds` at rest. Infinite rest is cold.
@@ -861,11 +1010,13 @@ do
 
     --- A session as the authority counts it, from the rests the client claims, the seconds its
     --- claim was held (`elapsed`), the seconds of work the floor asks (`floor`, 0 where the floor
-    --- is skipped) and what the session started on (`from`, Gates.workResume): { rests, work,
-    --- heat, credit, hot, burnFactor }. A list that is not one, or rests that leave the work under
-    --- the floor (less REST_SLACK), count as no rests; a rest past the work there was is moved to
+    --- is skipped), what the session started on (`from`, Gates.workResume) and the seconds the
+    --- client says it drilled (`drilled`): { rests, work, heat, credit, hot, burnFactor }. A list
+    --- that is not one, or rests that leave the work under the floor (less REST_SLACK), count as no
+    --- rests. A drill heats over its drilled seconds, at most the work; with none, or one that is
+    --- no number of seconds, over all of the work. A rest past the drilling there was is moved to
     --- its end, the least it can cool. hot: a drill red past its grace.
-    function M.workSession(routeId, rests, elapsed, floor, from)
+    function M.workSession(routeId, rests, elapsed, floor, from, drilled)
         elapsed = M.finite(elapsed) or 0
         floor = math.max(0, M.finite(floor) or 0)
         local c = M.WORK_CHOICES[routeId]
@@ -875,12 +1026,15 @@ do
             if list == nil or elapsed - total < floor - REST_SLACK then list, total = {}, 0 end
         end
         local work = math.max(0, elapsed - total)
+        local heated = work
+        drilled = M.finite(drilled)
+        if drilled ~= nil and drilled >= 0 then heated = math.min(work, drilled) end
         for i = 1, #list do
-            if list[i].at > work then list[i].at = work end
+            if list[i].at > heated then list[i].at = heated end
         end
         local out = { rests = #list, work = work, heat = 0, credit = 0, hot = false, burnFactor = 1 }
         if c == nil then return out end
-        local r = M.workReplay(routeId, from, list, work)
+        local r = M.workReplay(routeId, from, list, heated)
         out.heat, out.credit = r.heat, r.credit
         if c.heatUp ~= nil then out.hot = r.spell > c.grace end
         if c.burnFactor ~= nil then out.burnFactor = 1 - (1 - c.burnFactor) * r.credit end

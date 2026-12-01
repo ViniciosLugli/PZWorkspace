@@ -88,6 +88,7 @@ do
                 elseif sealed then
                     if not self.lugliDMSSaid then
                         self.lugliDMSSaid = true
+                        M.log(PART, "said: the transfer into a sealed box is refused")
                         pcall(function()
                             HaloTextHelper.addBadText(self.character, M.T("IGUI_LugliDMS_SealedShut", "It is sealed shut."))
                         end)
@@ -100,11 +101,23 @@ do
         return true
     end
 
-    -- An opened box's button, of every kind: vanilla's wooden crate icon, which the small box
-    -- shares, unless another mod already gave that container type one.
+    -- An opened box's button: each kind its own icon (drawn by tools/dms-tiles.py), unless
+    -- another mod already gave that container type one.
+    local CONTAINER_ICONS = {
+        crate = "media/ui/Container_LugliDMS_Crate.png",
+        lockbox = "media/ui/Container_LugliDMS_Lockbox.png",
+        footlocker = "media/ui/Container_LugliDMS_Footlocker.png",
+        dialsafe = "media/ui/Container_LugliDMS_DialSafe.png",
+        keypadsafe = "media/ui/Container_LugliDMS_KeypadSafe.png",
+    }
     if ContainerButtonIcons ~= nil and M.GATE_BOXES ~= nil then
-        for _, box in pairs(M.GATE_BOXES) do
-            ContainerButtonIcons[box.container] = ContainerButtonIcons[box.container] or ContainerButtonIcons.crate
+        for kind, box in pairs(M.GATE_BOXES) do
+            local path = CONTAINER_ICONS[kind]
+            if path == nil then
+                M.defect(PART, "no container icon for the " .. tostring(kind), true)
+            elseif ContainerButtonIcons[box.container] == nil then
+                ContainerButtonIcons[box.container] = getTexture(path)
+            end
         end
     end
 

@@ -4,7 +4,7 @@
     already put into it, a safe's power, tries, lockout and digits found, and one row per way of
     opening it with the tool, the time, the noise and a Start button. It describes only; the authority decides (World.lua). Everything is re-read
     twice a second, so a tool picked up or another survivor opening the gate shows here, and the
-    window closes when the survivor walks off or dies.
+    window closes when the survivor walks off, dies or is attacked.
 ]]
 
 require "ISUI/ISPanelJoypad"
@@ -137,25 +137,26 @@ do
         return "?"
     end
 
-    --- The vanilla item a route's row shows when the survivor holds nothing for it: the tool it
-    --- takes, or what it is done with.
+    --- The item a route's row shows when the survivor holds nothing for it: the tool it takes, or
+    --- what it is done with. A key row shows its box's own key.
     local ROUTE_ITEM = {
-        code = "Base.Note", key = "Base.Key1", pry = "Base.Crowbar", force = "Base.Crowbar", snap = "Base.Crowbar",
+        code = "LugliDMS.NoteCrumpled", pry = "Base.Crowbar", force = "Base.Crowbar", snap = "Base.Crowbar",
         claw = "Base.Hammer", smash = "Base.Sledgehammer", pick = "Base.Paperclip", jimmy = "Base.Screwdriver",
         cut = "Base.BoltCutters", manipulate = "Base.Stethoscope", drill = "Base.HandDrill", torch = "Base.BlowTorch",
         bypass = "Base.Screwdriver", battery = "Base.Battery",
     }
     local scriptIcons = {}
 
-    --- A route row's icon: the survivor's own key or tool, else the route's vanilla item, as the
-    --- game's crafting window shows its inputs. Nil when there is none to show.
-    local function routeIcon(r)
+    --- A route row's icon: the survivor's own key or tool, else the route's item, as the game's
+    --- crafting window shows its inputs. Nil when there is none to show.
+    local function routeIcon(r, kind)
         local item = r.key or r.tool
         if item ~= nil then
             local ok, tex = pcall(function() return item:getTex() end)
             if ok and tex ~= nil then return tex end
         end
-        local full = ROUTE_ITEM[r.id]
+        local def = M.KINDS[kind]
+        local full = r.id == "key" and def ~= nil and def.keyItem or ROUTE_ITEM[r.id]
         if full == nil then return nil end
         -- Only a found icon is kept: one asked for before the scripts load is asked again.
         if scriptIcons[full] == nil then
@@ -189,16 +190,14 @@ do
             else
                 say(M.Tf("UI_LugliDMS_Noise", "Heard up to %1 tiles away", f.noise))
             end
-            if f.chance < 100 then say(M.Tf("UI_LugliDMS_Chance", "Chance it gives: %1%", f.chance)) end
-            if f.jams then say(M.T("UI_LugliDMS_MayJam", "A failed try can jam the lock.")) end
             if f.spends == "wear" then
-                say(M.T("UI_LugliDMS_Wears", "A failed try wears the lockpick down."))
+                say(M.T("UI_LugliDMS_Wears", "A pin pushed too far wears the lockpick down."))
             elseif f.spends == "use" then
-                say(M.T("UI_LugliDMS_Spends", "A failed try uses up the tool."))
+                say(M.T("UI_LugliDMS_Spends", "A pin pushed too far uses up the tool."))
             end
             if f.wrecks then say(M.T("UI_LugliDMS_Wrecks", "Wrecks the box: it can't be carried away after.")) end
             if f.breaks then say(M.T("UI_LugliDMS_MayBreak", "Fragile things inside may break.")) end
-            if f.alarm then say(M.T("UI_LugliDMS_Alarm", "A failed try sets off the alarm and locks it.")) end
+            if f.alarm then say(M.T("UI_LugliDMS_Alarm", "A sparked wire sets off the alarm.")) end
             if f.burns then say(M.T("UI_LugliDMS_Burns", "Paper, money and food inside may burn.")) end
             return lines
         end
@@ -218,15 +217,16 @@ do
         return 0
     end
 
-    --- Is the survivor still at the gate: same floor, within M.INSPECT_REACH of its square centre,
-    --- measured the way the authority measures its own reach (World.lua).
-    local function inReach(player, obj)
+    --- Is the survivor still at the gate: same floor, within `reach` (default M.INSPECT_REACH) of
+    --- its square centre, measured the way the authority measures its own reach (World.lua).
+    local function inReach(player, obj, reach)
+        local r = reach or M.INSPECT_REACH
         local ok, near = pcall(function()
             local sq = obj:getSquare()
             if sq == nil then return false end
             if math.floor(player:getZ()) ~= sq:getZ() then return false end
             local dx, dy = player:getX() - (sq:getX() + 0.5), player:getY() - (sq:getY() + 0.5)
-            return dx * dx + dy * dy <= M.INSPECT_REACH * M.INSPECT_REACH
+            return dx * dx + dy * dy <= r * r
         end)
         return ok and near == true
     end
@@ -362,7 +362,7 @@ do
             local box = { box = true, x = m.pad, y = top, w = inner }
             ops[#ops + 1] = box
             y = top + m.inset
-            local tex = routeIcon(r)
+            local tex = routeIcon(r, self.rec.kind)
             if tex ~= nil then
                 ops[#ops + 1] = { tex = tex, x = m.pad + m.inset, y = y, size = m.tool, a = r.ok and 1 or 0.45 }
             end
@@ -555,9 +555,7 @@ do
     function LugliDMSInspectWindow:close()
         self:setVisible(false)
         self:removeFromUIManager()
-        if padDrives(self.playerNum) then
-            pcall(setJoypadFocus, self.playerNum, nil)
-        end
+        N.padRelease(self.playerNum, self)
         if open[self.playerNum] == self then open[self.playerNum] = nil end
     end
 
@@ -621,7 +619,8 @@ do
         N.followView(self)
         local p = self.player
         local ok, dead = pcall(function() return p:isDead() end)
-        if ok and dead == true then
+        -- Under attack it gives way: WorkPanel.lua's workDanger, read now, as that file loads after this one.
+        if (ok and dead == true) or (type(M.workDanger) == "function" and M.workDanger(p)) then
             self:close()
             return
         end
@@ -672,14 +671,20 @@ do
 
     -- ---- opening it ---------------------------------------------------------------------------
 
+    --- Is this survivor's window open on this gate now.
+    function M.inspectShowing(player, obj)
+        local cur = open[playerNumOf(player)]
+        return cur ~= nil and cur.obj == obj and cur:isVisible() == true
+    end
+
     --- Show the window for a gate. One per survivor: asked again for the same gate it comes to
     --- the front, asked for another it replaces the first. Nil for an object that is no gate.
     function M.openInspect(player, obj)
         local num = playerNumOf(player)
         local cur = open[num]
-        if cur ~= nil and cur.obj == obj and cur:isVisible() then
+        if M.inspectShowing(player, obj) then
             cur:bringToTop()
-            if padDrives(num) then pcall(setJoypadFocus, num, cur) end
+            N.padFocus(num, cur)
             return cur
         end
         if cur ~= nil then cur:close() end
@@ -691,7 +696,7 @@ do
         win:setVisible(true)
         pcall(function() getSoundManager():playUISound("UIActivateTab") end)
         open[num] = win
-        if padDrives(num) then pcall(setJoypadFocus, num, win) end
+        N.padFocus(num, win)
         return win
     end
 

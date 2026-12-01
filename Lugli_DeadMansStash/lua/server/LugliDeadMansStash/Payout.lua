@@ -61,6 +61,21 @@ do
             { "armystorage", "militarycrate", "ArmyStorageMedical" },
             { "armystorage", "militarycrate", "ArmyStorageElectronics" },
         },
+        -- A gun store's or a police stockroom's: the guns, twice the rounds, the body armour.
+        -- Not GunStorePistols or GunStoreShotguns: both roll car and house keys.
+        guns = {
+            { "policestorage", "locker", "PoliceStorageGuns" },
+            { "gunstorestorage", "locker", "GunStoreAmmunition" },
+            { "gunstorestorage", "locker", "GunStoreAmmunition" },
+            { "gunstorestorage", "locker", "GunStoreBodyArmor" },
+        },
+        -- A grocery's or a produce stockroom's: canned and dry goods, never the produce, which rots.
+        food = {
+            { "grocerystorage", "other", "GroceryStorageCrate1" },
+            { "gigamart", "shelves", "GigamartCannedFood" },
+            { "gigamart", "shelves", "GigamartDryGoods" },
+            { "kitchen", "other", "CrateCannedFood" },
+        },
         medical = {
             { "medicalstorage", "metal_shelves", "MedicalClinicDrugs" },
             { "medicalstorage", "metal_shelves", "MedicalClinicTools" },
@@ -80,6 +95,13 @@ do
             { "gunstore", "counter", "GunStoreAmmunition" },
             { "dentist", "counter", "MedicalClinicDrugs" },
             { "bedroom", "plankstash", "PlankStashMisc" },
+        },
+        -- A pawnshop's back room: pawned handguns and their rounds, gold and silver for the forge.
+        pawn = {
+            { "bedroom", "plankstash", "PlankStashGun" },
+            { "pawnshopstorage", "other", "GunStoreAmmunition" },
+            { "pawnshop", "displaycase", "JewelryGold" },
+            { "pawnshop", "displaycase", "JewelrySilver" },
         },
         -- A footlocker is kit put away: a soldier's locker, camping and survival gear, ammunition.
         gear = {
@@ -136,20 +158,20 @@ do
         },
     }
 
-    -- A crate's theme by its room's exact name, for every room that can hide one (Spots); any other
-    -- is the default. A substring once paid a pharmacy's storeroom planks and nails as "storage".
+    -- A crate's theme by its room's exact name; any other room is the default. A substring once
+    -- paid a pharmacy's storeroom planks and nails as "storage". The army, gun and police rooms
+    -- hide a footlocker, and a crate only in a civic building or by an admin's hand.
     M.THEME_ROOMS = {
         armystorage = "military", armysurplus = "military",
+        gunstore = "guns", gunstorestorage = "guns", policestorage = "guns",
         garage = "garage", garagestorage = "garage", mechanic = "garage",
         farmstorage = "farm", barn = "farm", shed = "farm",
         medicalstorage = "medical", pharmacystorage = "medical",
         warehouse = "warehouse", storage = "warehouse", storageunit = "warehouse", officestorage = "warehouse",
-        grocerystorage = "warehouse", producestorage = "warehouse", gunstorestorage = "warehouse",
-        policestorage = "warehouse", pawnshopstorage = "warehouse",
+        grocerystorage = "food", producestorage = "food", pawnshopstorage = "pawn",
     }
-    M.THEME_CONTAINERS = { militarycrate = "military", toolcabinet = "garage" }
-    -- The mod's own boxes other than the crate hold what their kind promises, in any room: the
-    -- inspect hint says cash and valuables for a lockbox, gear for a footlocker.
+    -- The mod's own boxes other than the crate hold what their kind promises: the inspect hint
+    -- says cash and valuables for a lockbox, gear for a footlocker.
     M.KIND_THEMES = {
         dmslockbox = "personal", dmsfootlocker = "gear", dmsdialsafe = "safe", dmskeypadsafe = "safe",
     }
@@ -160,6 +182,23 @@ do
         vault = "safe_vault", depositboxes = "safe_vault", bankstorage = "safe_vault", jewelrystorage = "safe_vault",
         gunstorestorage = "safe_gunstore", pharmacystorage = "safe_pharmacy",
     }
+    -- A ROOM WHOSE STOCK IS THE STRONGER STORY outranks the kind, by the room's exact name: a
+    -- footlocker in an army or gun stockroom holds what vanilla's military crates beside it hold,
+    -- not camping gear. A country trunk (a remote garage, shed or barn) keeps the kind's gear.
+    -- A kind with no row here (the crate) follows THEME_ROOMS.
+    M.KIND_ROOM_THEMES = {
+        dmslockbox = { pawnshopstorage = "pawn" },
+        dmsfootlocker = { armystorage = "military", armysurplus = "military",
+            gunstore = "guns", gunstorestorage = "guns", policestorage = "guns" },
+        dmsdialsafe = M.SAFE_ROOM_THEMES, dmskeypadsafe = M.SAFE_ROOM_THEMES,
+    }
+
+    -- A BOX ROLLS NO MORE THAN capacity / ROLL_WEIGHT TIMES: rollItem refuses an item that does
+    -- not fit and ends that roll (ItemPickerJava.tryAddItemToContainer), so a roll past full adds
+    -- nothing and only lets the first lists drawn crowd out the rest. 3 sits under the lightest
+    -- small box's theme (personal, about 4 weight a roll at OtherLootNew 0.8, an estimate from the
+    -- lists' chances and script weights), so at PayoutRolls 0 no box meets the cap.
+    M.ROLL_WEIGHT = 3
 
     -- BruteDamage index -> what brute force does. 1 (Off) has no entry. breakPct is the chance a
     -- fragile item is destroyed; an item with condition loses 1..wearPct percent of its maximum.
@@ -179,14 +218,10 @@ do
     --- The theme id for a gate, from its room name and container type. Pure: the fill can run
     --- before the resolve.
     function M.themeFor(roomName, containerType)
-        local own = type(containerType) == "string" and M.KIND_THEMES[containerType] or nil
-        if own == "safe" and type(roomName) == "string" and M.SAFE_ROOM_THEMES[roomName] ~= nil then
-            return M.SAFE_ROOM_THEMES[roomName]
-        end
-        if own ~= nil then return own end
-        if type(roomName) == "string" and M.THEME_ROOMS[roomName] ~= nil then return M.THEME_ROOMS[roomName] end
-        local byContainer = type(containerType) == "string" and M.THEME_CONTAINERS[containerType] or nil
-        return byContainer or M.DEFAULT_THEME
+        local kind = type(containerType) == "string" and containerType or nil
+        local rooms = kind ~= nil and M.KIND_ROOM_THEMES[kind] or M.THEME_ROOMS
+        local byRoom = type(roomName) == "string" and rooms[roomName] or nil
+        return byRoom or (kind ~= nil and M.KIND_THEMES[kind]) or M.DEFAULT_THEME
     end
 
     local resolved = nil
@@ -272,20 +307,30 @@ do
         return out
     end
 
-    --- Brute force on what is in the container now. Returns how many items it destroyed.
-    local function bruteForce(container, damageLevel)
-        local profile = M.BRUTE[damageLevel]
-        if profile == nil then return 0 end
+    --- Brute force on what is in the container now, and in every bag in it, as hard: a rolled
+    --- bag is no padding. What it destroys loose goes in `gone`, in a bag in `goneIn` as { c = the
+    --- bag's container, item, bag }, what it wears in `worn`, for the caller to tell clients a fill
+    --- handler already sent them to. `bag` is the bag lying loose in `top` that holds `container`
+    --- (nil for `top` itself): each one whose contents changed goes in `bags`, since a client is
+    --- sent a bag whole and an item inside one cannot be named on its own (ContainerID.set).
+    local function bruteForce(container, profile, gone, worn, goneIn, top, bags, bag)
         local glass = ItemTag ~= nil and ItemTag.GLASS or nil
-        local broken = 0
         local items = snapshot(container)
         for i = 1, #items do
             local item = items[i]
+            local inner = instanceof ~= nil and instanceof(item, "InventoryContainer") == true
+                and item:getItemContainer() or nil
+            if inner ~= nil then bruteForce(inner, profile, gone, worn, goneIn, top, bags, bag or item) end
             -- base:glass is the B42 fragile signal: jars, bottles, glassware (ItemTag.java:166).
             if hasTag(item, glass) then
                 if M.payoutRand(100) < profile.breakPct then
                     container:Remove(item)
-                    broken = broken + 1
+                    if bag == nil then
+                        gone[#gone + 1] = item
+                    else
+                        goneIn[#goneIn + 1] = { c = container, item = item, bag = bag }
+                        M.addBag(bags, bag)
+                    end
                 end
             elseif hasCondition(item) then
                 local cond = item:getCondition()
@@ -294,26 +339,77 @@ do
                     local loss = math.max(1,
                         math.floor(item:getConditionMax() * (M.payoutRand(profile.wearPct) + 1) / 100))
                     item:setConditionNoSound(math.max(1, cond - loss))
+                    worn[#worn + 1] = item
+                    if bag ~= nil then M.addBag(bags, bag) end
                 end
             end
         end
-        return broken
+    end
+
+    --- THE FILL IS ANNOUNCED as vanilla's fill announces it (ItemPickerJava.java:592-612, the
+    --- room's name or "all"), after the rolls and before brute force: rollItem fires
+    --- OnFillContainer only for the bags it spawns. Loot mods finish their items there, on the
+    --- authority, before the box reaches anyone: Guns of 93 turns its spawner items into guns,
+    --- and without it its scanner swapped them later, out of step with the clients.
+    local function announceFill(container)
+        if triggerEvent == nil then return end
+        -- Read step by step: a throw inside pcall is still logged as a stack trace in game.
+        local room = nil
+        local parent = container:getParent()
+        local square = parent ~= nil and parent:getSquare() or nil
+        local r = square ~= nil and square:getRoom() or nil
+        if r ~= nil then room = r:getName() end
+        local ok, err = pcall(triggerEvent, "OnFillContainer", room or "all", container:getType(), container)
+        if not ok then M.defect(PART, "OnFillContainer after a payout: " .. tostring(err)) end
+    end
+
+    --- AN ADMIN'S LOOT (World.lua's load): exactly those items, { fullType, count } each, in place of
+    --- the rolls. A type this game no longer knows (its mod removed since) is skipped, never thrown
+    --- on, since a throw here fails every open of the box. That is the server's mods changing, not
+    --- a fault of the mod's, so it is logged and the part stays healthy.
+    local function payLoot(container, loot)
+        local manager = getScriptManager ~= nil and getScriptManager() or nil
+        local unknown = {}
+        for _, e in ipairs(loot) do
+            local fullType = type(e) == "table" and e.fullType or nil
+            local count = type(e) == "table" and math.floor(M.finite(e.count) or 0) or 0
+            local known = type(fullType) == "string" and manager ~= nil and manager:FindItem(fullType) ~= nil
+            if not known then
+                unknown[#unknown + 1] = tostring(fullType)
+            else
+                for _ = 1, count do
+                    local ok, item = pcall(container.AddItem, container, fullType)
+                    if not ok or item == nil then
+                        unknown[#unknown + 1] = fullType
+                        break
+                    end
+                end
+            end
+        end
+        if #unknown > 0 then M.log(PART, "admin loot skipped, no such item: " .. table.concat(unknown, ", ")) end
     end
 
     --- Roll the gate's payout into its container. Authority only: anywhere else it changes nothing
-    --- and returns nil. 1 + PayoutRolls * tier rolls, each from one of the theme's lists, then
-    --- brute force when damageLevel (a BruteDamage index) is above 1 (Off).
-    --- Returns { added = items left in the container by the payout, broken = items it destroyed }.
+    --- and returns nil. tier * (1 + PayoutRolls) rolls, at most capacity / ROLL_WEIGHT, each from
+    --- one of the theme's lists, then brute force when damageLevel (a BruteDamage index) is above
+    --- 1 (Off). Returns { added = items left loose in the container by the payout, broken = items
+    --- it destroyed, in bags too, gone (loose), goneIn (in bags, { c, item, bag }), worn, bags (the
+    --- loose bags whose contents it changed) }.
     function M.payout(container, md, damageLevel)
         if not M.isWorldAuthority() then return nil end
         if container == nil or type(md) ~= "table" then return nil end
         local before = container:getItems():size()
         local lists = M.themeLists(md.theme)
+        if type(md.loot) == "table" then
+            payLoot(container, md.loot)
+            lists = nil
+        end
         if lists ~= nil then
             local tier = M.clamp(math.floor(M.finite(md.tier) or 1), 1, 3)
             -- One list per step of quality (1, 2, 3), each extra sandbox roll another set: a census
             -- of 300 rolls per kind found 12 to 27 items a box at 1 + tier, a gun in half the lockboxes.
             local rolls = tier * (1 + M.cfg("PayoutRolls"))
+            rolls = math.min(rolls, math.floor(container:getCapacity() / M.ROLL_WEIGHT))
             for _ = 1, rolls do
                 local t = lists[M.payoutRand(#lists) + 1]
                 local dist = javaList(t[1], t[2], t[3])
@@ -325,8 +421,12 @@ do
                 end
             end
         end
-        local broken = bruteForce(container, damageLevel)
-        return { added = container:getItems():size() - before, broken = broken }
+        announceFill(container)
+        local gone, worn, goneIn, bags = {}, {}, {}, {}
+        local profile = M.BRUTE[damageLevel]
+        if profile ~= nil then bruteForce(container, profile, gone, worn, goneIn, container, bags, nil) end
+        return { added = container:getItems():size() - before, broken = #gone + #goneIn, gone = gone,
+            goneIn = goneIn, worn = worn, bags = bags }
     end
 
     M.addHandler(PART, "OnGameStart", onWorldStart)

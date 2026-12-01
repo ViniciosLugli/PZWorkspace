@@ -20,5 +20,13 @@
     "ContextMenu_LugliDMS_Route_torch": "焼き切って開ける",
     "ContextMenu_LugliDMS_Route_bypass": "テンキーを直結する",
     "ContextMenu_LugliDMS_Route_battery": "テンキーに電源を入れる",
-    "ContextMenu_LugliDMS_ReadNote": "メモを読む"
+    "ContextMenu_LugliDMS_ReadNote": "メモを読む",
+    "ContextMenu_LugliDMS_Admin_place": "管理者：ここに隠し箱を置く",
+    "ContextMenu_LugliDMS_Admin": "管理者",
+    "ContextMenu_LugliDMS_Admin_show": "戦利品を見る",
+    "ContextMenu_LugliDMS_Admin_load": "手のバッグから詰める",
+    "ContextMenu_LugliDMS_Admin_clear": "元の戦利品に戻す",
+    "ContextMenu_LugliDMS_Admin_key": "その鍵をくれ",
+    "ContextMenu_LugliDMS_Admin_code": "その番号を教えて",
+    "ContextMenu_LugliDMS_Admin_remove": "この箱を撤去"
 }

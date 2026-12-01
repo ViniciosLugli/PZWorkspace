@@ -20,5 +20,13 @@
     "ContextMenu_LugliDMS_Route_torch": "Cortar com o maçarico",
     "ContextMenu_LugliDMS_Route_bypass": "Fazer ligação direta no teclado",
     "ContextMenu_LugliDMS_Route_battery": "Energizar o teclado",
-    "ContextMenu_LugliDMS_ReadNote": "Ler bilhete"
+    "ContextMenu_LugliDMS_ReadNote": "Ler bilhete",
+    "ContextMenu_LugliDMS_Admin_place": "Admin: colocar um esconderijo aqui",
+    "ContextMenu_LugliDMS_Admin": "Admin",
+    "ContextMenu_LugliDMS_Admin_show": "Ver o saque dela",
+    "ContextMenu_LugliDMS_Admin_load": "Encher com a bolsa na mão",
+    "ContextMenu_LugliDMS_Admin_clear": "Voltar ao próprio saque",
+    "ContextMenu_LugliDMS_Admin_key": "Me dê a chave dela",
+    "ContextMenu_LugliDMS_Admin_code": "Me diga o código dela",
+    "ContextMenu_LugliDMS_Admin_remove": "Remover esta caixa"
 }

@@ -33,6 +33,18 @@
 
     ONE BOX A ROOM. A room that holds one of the mod's boxes, stash or safe, takes no other.
 
+    A SAFEHOUSE HIDES NOTHING. A building any survivor's safehouse claims ground of, found at its
+    draw or at any visit before it is done, is closed for good (rec.safehouse): no box goes in,
+    even once the claim is gone. A building drawn empty keeps no record (docs/31 section 2): the
+    draw is a hash, read again once a session.
+
+    A BOX MAY STAND ON FURNITURE, as vanilla stands a tabletop piece (every box tile is IsTableTop):
+    a square holding one table and nothing else is read with its height (c.top), and Spots decides.
+    The box goes in after the table, on the box's tiles for furniture (centred on the top, which
+    the wall tiles are not: Spots.surfaceDepth), raised to the table's height as vanilla's getTotalTableHeight
+    reads it, because on every chunk load IsoGridSquare.FixStackableObjects raises a tabletop by
+    the table listed before it; then the desk clutter under it is cleared (fixTableTopOverlays).
+
     A SAFE IS THE BUILDING'S OWN SECOND DRAW (Spots.hostsSafe), apart from its stashes: on
     VaultSafeChance for a building with a keypad room (a vault, a bank or jeweller's back room,
     a police armory or evidence room), which then keeps it in one of those, else on SafeChance.
@@ -107,11 +119,44 @@ do
         return o:getContainer() ~= nil or flag(props, "solid") or flag(props, "solidtrans")
     end
 
+    --- The square's top table, as vanilla's ISMoveableSpriteProps.getTopTable finds it: the last
+    --- object with IsTable and a numeric Surface. Returns it and its Surface, or nil.
+    local function topTable(sq)
+        local objects = sq:getObjects()
+        for k = objects:size() - 1, 0, -1 do
+            local o = objects:get(k)
+            local props = o:getProperties()
+            if prop(props, "IsTable") and prop(props, "Surface") then
+                local surface = tonumber(props:get("Surface"))
+                if surface ~= nil then return o, surface end
+            end
+        end
+        return nil
+    end
+
+    --- A piece as Spots reads it: its full name, GroupName and CustomName ("Lightwood Desk"), and
+    --- its Facing.
+    local function pieceOf(o)
+        local props = o:getProperties()
+        local name = (tostring(props:get("GroupName") or "") .. " " .. tostring(props:get("CustomName") or ""))
+        return { name = name:match("^%s*(.-)%s*$"), facing = props:get("Facing") }
+    end
+
+    --- How high a tabletop piece set on `sq` sits (vanilla getTotalTableHeight): the top table's
+    --- own render offset plus its Surface, 0 on the floor.
+    local function tableHeight(sq)
+        local top, surface = topTable(sq)
+        if top == nil then return 0 end
+        return top:getRenderYOffset() + surface
+    end
+
     --- Is the square bare floor, does it hold furniture, and does it hold a piece no box may open
     --- toward (furniture or a BlocksPlacement floor piece such as a drum kit, but not a bed)? Read
-    --- off its objects.
+    --- off its objects. The fourth answer is the table a box could stand on: the square's one
+    --- piece, its top table, no tabletop and no item on the square; { h, name, facing } or nil.
     local function contents(sq)
         local clean, furn, blocksFront = true, false, false
+        local pieces, piece = 0, nil
         local floor = sq:getFloor()
         local objects = sq:getObjects()
         for k = 0, objects:size() - 1 do
@@ -119,7 +164,11 @@ do
             if o ~= floor then
                 local props = o:getProperties()
                 local edge = edgePiece(props)
-                if not edge or lowOnWall(props) then clean = false end
+                if not edge or lowOnWall(props) then
+                    clean = false
+                    pieces = pieces + 1
+                    piece = o
+                end
                 if not edge then
                     local furniture = isFurniture(o, props)
                     if furniture then furn = true end
@@ -128,8 +177,17 @@ do
             end
         end
         local items = sq:getWorldObjects()
-        if items ~= nil and items:size() > 0 then clean = false end
-        return clean, furn, blocksFront
+        local hasItems = items ~= nil and items:size() > 0
+        if hasItems then clean = false end
+        local top = nil
+        if pieces == 1 and not hasItems and topTable(sq) == piece then
+            local props = piece:getProperties()
+            if not prop(props, "IsTableTop") then
+                local p = pieceOf(piece)
+                top = { h = tableHeight(sq), name = p.name, facing = p.facing }
+            end
+        end
+        return clean, furn, blocksFront, top
     end
 
     --- Does a railing (Hoppable, TallHoppable) or a see-through wall piece (Wall*Trans) stand on
@@ -166,12 +224,13 @@ do
     --- (a container, solid or solidtrans) opens onto a neighbour; a wall-hung piece faces its own
     --- square, and a bed's foot is where a chest goes.
     local function facesOf(sq)
-        local faces, box = nil, false
+        local faces, box, held = nil, false, nil
         local floor = sq:getFloor()
         local objects = sq:getObjects()
         for k = 0, objects:size() - 1 do
             local o = objects:get(k)
-            if M.kindOfSprite(M.liveSpriteName(o)) ~= nil then box = true end
+            local own = M.kindOfSprite(M.liveSpriteName(o))
+            if own ~= nil then box = true; held = own end
             local props = o ~= floor and o:getProperties() or nil
             if props ~= nil and not edgePiece(props) and isFurniture(o, props) and not isBed(props) then
                 local f = props:get("Facing")
@@ -181,7 +240,7 @@ do
                 end
             end
         end
-        return faces, box
+        return faces, box, held
     end
 
     --- One square as Spots reads it. `inRoom` squares also get free and clean.
@@ -189,13 +248,15 @@ do
         local c = { x = x, y = y, room = inRoom }
         if sq == nil then return c end
         edgesOf(sq, c)
-        c.faces, c.box = facesOf(sq)
-        local clean, furn, blocksFront = contents(sq)
+        c.faces, c.box, c.held = facesOf(sq)
+        local clean, furn, blocksFront, top = contents(sq)
         c.furn = furn
         c.blocksFront = blocksFront
         if inRoom then
             c.free = sq:isFree(false) == true
-            c.clean = clean and not sq:HasStairs()
+            local stairs = sq:HasStairs()
+            c.clean = clean and not stairs
+            if not stairs then c.top = top end
         end
         return c
     end
@@ -240,12 +301,55 @@ do
         return cells, z
     end
 
-    --- Place a sealed box of `kind` (default the crate) on `sq` against its `dir` wall. Returns
+    --- Vanilla's own step after a tabletop goes down (placeMoveableInternal): the desk clutter drawn
+    --- on the table under it goes. Cosmetic, so a failure is reported and the box stays.
+    local function fixTableOverlays(sq)
+        if getTileOverlays == nil then return end
+        local ok, err = pcall(function() getTileOverlays():fixTableTopOverlays(sq) end)
+        if not ok then M.defect(PART, "table overlays: " .. tostring(err)) end
+    end
+
+    --- Place a sealed box of `kind` (default the crate) on `sq` against its `dir` wall, or on the
+    --- square's top table when it has one, centred on its top and backed onto `dir`. Returns
     --- the object and its gate, or nil and why. A keyed kind gets its key id before the box is
     --- sent. The probes place through here too.
+    --- Would a box show through this piece: furniture, a tabletop piece (a TV, a sink), or what
+    --- vanilla's ISMoveableSpriteProps.isFreeTile places nothing on (BlocksPlacement unless it can
+    --- be removed, as grass and weeds can; a bush; a tree). Edge pieces stand aside, unless hung low.
+    local function inTheWay(o, props)
+        if edgePiece(props) then return lowOnWall(props) end
+        return isFurniture(o, props) or prop(props, "IsTableTop") or flag(props, "canBeCut") or prop(props, "tree")
+            or (prop(props, "BlocksPlacement") and not flag(props, "canBeRemoved"))
+    end
+
+    --- Does a box of `kind` stand on the square without showing through anything: nothing in the
+    --- way on its floor, or nothing in the way set after the top table it would stand on. No stairs,
+    --- and a safe never on a table: its tiles are no tabletop piece, so vanilla would set a TV down
+    --- on that table over it (ISMoveableSpriteProps.canPlaceMoveableInternal), and the town never
+    --- puts one there (Spots.SURFACE_PIECES). Returns true, or false and what is in the way.
+    function M.boxFits(sq, kind)
+        if sq == nil then return false, "no square" end
+        if sq:HasStairs() then return false, "stairs" end
+        local floor, top = sq:getFloor(), topTable(sq)
+        if top ~= nil and kind ~= nil and M.isSafeKind(kind) then return false, "a safe on a table" end
+        local above = top == nil
+        local objects = sq:getObjects()
+        for k = 0, objects:size() - 1 do
+            local o = objects:get(k)
+            if o == top then
+                above = true
+            elseif o ~= floor and above and inTheWay(o, o:getProperties()) then
+                return false, M.liveSpriteName(o) or tostring(o)
+            end
+        end
+        return true
+    end
+
     function M.placeStash(sq, dir, roomName, kind)
         kind = kind or "crate"
         local name = M.gateSprite(kind, dir, false)
+        local top = sq ~= nil and topTable(sq) or nil
+        if top ~= nil then name = M.gateSprite(kind, dir, false, M.surfaceDepthFacing(pieceOf(top), dir)) or name end
         if sq == nil or name == nil then return nil, "no square, direction or kind" end
         if getSprite(name) == nil then return nil, "sprite " .. name .. " is not loaded" end
         -- Two boxes on one square share a gate id (x,y,z and container index 0), so the second
@@ -253,9 +357,13 @@ do
         local objects = sq:getObjects()
         for k = 0, objects:size() - 1 do
             if M.kindOfSprite(M.liveSpriteName(objects:get(k))) ~= nil then
-                return nil, "the square already holds a box"
+                return nil, "the square already holds a box", true
             end
         end
+        -- Every path asks it here: the town's pick, an admin's and the dev kit's. The last two once
+        -- set a box down inside a TV.
+        local fits, inWay = M.boxFits(sq, kind)
+        if not fits then return nil, "something on the square would show through a box: " .. tostring(inWay), true end
         local obj = IsoObject.new(getCell(), sq, name)
         obj:createContainersFromSpriteProperties()
         local container = obj:getContainer()
@@ -267,7 +375,10 @@ do
         local md = M.sealObject(obj, container, roomName)
         if md == nil then return nil, "container type " .. tostring(container:getType()) .. " is no gate kind" end
         M.assignKeyId(M.gateId(md.x, md.y, md.z, md.i))
+        -- Appended after the table it stands on, raised before it is sent: the add carries the offset.
+        obj:setRenderYOffset(tableHeight(sq))
         sq:transmitAddObjectToSquare(obj, -1)
+        fixTableOverlays(sq)
         -- The position only: the key id and a safe's code stay on the record.
         if M.isMultiplayer() then sendServerCommand(M.NET_MODULE, M.NET_PLACED, { x = md.x, y = md.y, z = md.z }) end
         return obj, md
@@ -418,6 +529,48 @@ do
         return false
     end
 
+    --- Queue what a box owes on its building's record: a keyed box its key, a safe its clue notes.
+    --- One queued or minted already is skipped there (Keys.queueDrop), so a box judged again owes
+    --- only what it never gave. A box adopted after the store lost its record cannot tell what it
+    --- gave, so it may give its key and notes again: the second key opens it as the first did
+    --- (Keys.assignKeyId keeps its slot), better than a box no key will ever open.
+    local function queueOwed(bkey, gid, kind, room)
+        if M.isKeyedKind(kind) then M.queueKey(bkey, gid, room.id) end
+        if M.isSafeKind(kind) then
+            for n = 1, math.floor(M.cfg("CluesPerSafe")) do M.queueNote(bkey, gid, n, room.id, room.name) end
+        end
+    end
+
+    --- What a box adopted on `square` owes (Gating.adoptOrphan), queued on its building's record
+    --- for its room. Nothing when the square is in no room or its building has no record yet: the
+    --- building's judging queues it then.
+    function M.queueOwedAt(square, gid, kind)
+        local room = square:getRoom()
+        local def = square:getBuildingDef()
+        local roomDef = room ~= nil and room:getRoomDef() or nil
+        if roomDef == nil or def == nil then return end
+        queueOwed(buildingKey(def), gid, kind,
+            { id = M.roomIdOf(roomDef), name = M.hidingName(roomDef:getName(), roomDef:getZ()) })
+    end
+
+    --- The box the town hid on this square, as its gate id and record: a sealed one (adopted when
+    --- the store lost it) or one opened where it stands, whose record stays until it is moved
+    --- (Carry.retireRemoved). nil for an opened box a survivor carried in, which is furniture.
+    local function townBox(sq)
+        if sq == nil then return nil end
+        local objects = sq:getObjects()
+        for k = 0, objects:size() - 1 do
+            local obj = objects:get(k)
+            if M.kindOfSprite(M.liveSpriteName(obj)) ~= nil then
+                for i = 0, obj:getContainerCount() - 1 do
+                    local rec = M.gateOrOrphan(obj, i)
+                    if rec ~= nil then return M.gateId(sq:getX(), sq:getY(), sq:getZ(), i), rec end
+                end
+            end
+        end
+        return nil
+    end
+
     --- One room's turn for a box of `kind`: "placed", "none" (judged, no box) or "wait". The
     --- square is a draw on `spotSeed`, read off the room as it is now, so a room that already
     --- holds one box never takes a second. A keyed box queues its key on the
@@ -425,6 +578,26 @@ do
     local function judgeRoom(def, room, salt, bkey, kind, spotSeed, memo)
         local cells, z = M.roomCells(room.def)
         if cells == nil then return z == "wait" and "wait" or "none" end
+        -- A box of its sort the town hid in the room (a safe for a safe's turn) is this room's: a
+        -- building judged again after the store lost its record keeps the boxes it has, none added
+        -- beside them, and a sealed one owes what it never gave. One carried in counts for nothing.
+        for _, c in pairs(cells) do
+            if c.room and c.held ~= nil and M.isSafeKind(c.held) == M.isSafeKind(kind) then
+                local gid, rec = townBox(getCell():getGridSquare(c.x, c.y, z))
+                if gid ~= nil then
+                    M.debug(PART, room.id .. " already holds a box: counted, none added")
+                    if rec.state == "sealed" then queueOwed(bkey, gid, rec.kind, room) end
+                    return "placed"
+                end
+            end
+        end
+        -- The tier's keep is a hash of the room alone: judged before the walk and the spot, it spares
+        -- most rich rooms both.
+        local tier = M.tierFor(M.GATE_BOXES[kind].container, room.name)
+        if not M.keepsLevel(room.id, salt, tier, kind) then
+            M.debug(PART, "a tier " .. tostring(tier) .. " box passed over in " .. room.id)
+            return "none"
+        end
         local reached = floorReached(def, z, memo)
         if reached == "wait" then return "wait" end
         if reached ~= true then
@@ -437,14 +610,9 @@ do
             M.debug(PART, "no walk from the stairs reaches " .. room.id)
             return "none"
         end
-        local spot = M.pickSpot(cells, spotSeed, room.name)
+        local spot = M.pickSpot(cells, spotSeed, room.name, kind)
         if spot == nil then
             M.debug(PART, "no hiding square in " .. room.id)
-            return "none"
-        end
-        local tier = M.tierFor(M.GATE_BOXES[kind].container, room.name)
-        if not M.keepsLevel(room.id, salt, tier, kind) then
-            M.debug(PART, "a tier " .. tostring(tier) .. " box passed over in " .. room.id)
             return "none"
         end
         local obj, md = M.placeStash(getCell():getGridSquare(spot.x, spot.y, z), spot.dir, room.name, kind)
@@ -452,12 +620,7 @@ do
             M.defect(PART, "placing in " .. room.id .. ": " .. tostring(md))
             return "none"
         end
-        if M.isKeyedKind(kind) then M.queueKey(bkey, M.gateId(md.x, md.y, md.z, md.i), room.id) end
-        if M.isSafeKind(kind) then
-            for n = 1, math.floor(M.cfg("CluesPerSafe")) do
-                M.queueNote(bkey, M.gateId(md.x, md.y, md.z, md.i), n, room.id, room.name)
-            end
-        end
+        queueOwed(bkey, M.gateId(md.x, md.y, md.z, md.i), kind, room)
         return "placed"
     end
 
@@ -550,6 +713,33 @@ do
     -- not walk the stairs again.
     local memos = {}
 
+    -- Buildings drawn empty this session, each with the chances it was drawn at: judged once per
+    -- setting rather than once per chunk load (drawSafe reads every room). Never saved: the draw
+    -- is a hash, so the next session draws the same answer once again.
+    local drawnEmpty = {}
+
+    --- Does a safehouse claim any of the building's ground? Its bounds against each claim's.
+    local function inSafehouse(def)
+        if SafeHouse == nil or SafeHouse.getSafehouseList == nil then return false end
+        local list = SafeHouse.getSafehouseList()
+        if list == nil then return false end
+        local bx, by, bw, bh = def:getX(), def:getY(), def:getW(), def:getH()
+        for i = 0, list:size() - 1 do
+            local sh = list:get(i)
+            local x, y = sh:getX(), sh:getY()
+            if x < bx + bw and bx < x + sh:getW() and y < by + bh and by < y + sh:getH() then return true end
+        end
+        return false
+    end
+
+    --- The record of a building a safehouse claims: judged, nothing more to place, so it is never
+    --- drawn again, whatever the claim does later.
+    local function closeForSafehouse(rec)
+        rec.safehouse = true
+        rec.done = true
+        if type(rec.safe) == "table" then rec.safe.done = true end
+    end
+
     --- Advance one building as far as its loaded rooms allow, then place the keys and notes it
     --- still owes. With a deadline (getTimestampMs) it stops between rooms once that passes and
     --- returns "yield"; the record keeps its place, so the next visit carries on.
@@ -557,21 +747,18 @@ do
         local s = M.store()
         local key = buildingKey(def)
         local rec = s.stashes[key]
-        -- A building drawn empty keeps the chances it was drawn at, so it is judged once per
-        -- setting rather than once per chunk load (drawSafe reads every room).
-        -- Built only for a building not yet judged, or judged empty: a placed one skips it.
-        local chances = (rec == nil or rec.none ~= nil) and (tostring(M.cfg("StashChance")) .. "|"
-            .. tostring(M.cfg("SafeChance")) .. "|" .. tostring(M.cfg("VaultSafeChance"))) or nil
-        if rec ~= nil and rec.none ~= nil then
-            if rec.none == chances then return end
-            rec = nil
-        end
+        -- Off, no box is hidden, but a box already in the world still gets its key and notes.
+        local hiding = M.cfg("Enabled") == true
         if rec == nil then
+            if not hiding then return end
+            local chances = tostring(M.cfg("StashChance")) .. "|" .. tostring(M.cfg("SafeChance")) .. "|"
+                .. tostring(M.cfg("VaultSafeChance"))
+            if drawnEmpty[key] == chances then return end
             local built = builtOf(def)
             local stash = M.hostsStash(key, s.salt, M.localChance(M.cfg("StashChance"), built))
             local safe = drawSafe(def, key, s.salt, built)
             if not stash and not safe then
-                s.stashes[key] = { none = chances }
+                drawnEmpty[key] = chances
                 return
             end
             rec = { want = stash and M.stashCountFor(def:getW() * def:getH(), M.cfg("MaxPerBuilding")) or 0,
@@ -581,9 +768,17 @@ do
         -- A record from before the area (2026-11-19) reads its surroundings once, at its next visit.
         if rec.built == nil then rec.built = builtOf(def) end
         if rec.safe == nil then rec.safe = drawSafe(def, key, s.salt, rec.built) end
+        -- A survivor's claim keeps out every box not yet placed, now and for good.
+        if not rec.safehouse and not (rec.done and (not rec.safe or rec.safe.done)) and inSafehouse(def) then
+            closeForSafehouse(rec)
+            M.debug(PART, "building " .. key .. " is a safehouse: no box placed in it")
+        end
         local memo = memos[key] or {}
-        if not rec.done and advance(def, key, rec, s.salt, memo, deadline) == "yield"
-            or rec.safe and not rec.safe.done and advanceSafe(def, key, rec.safe, s.salt, rec.built, memo, deadline) == "yield" then
+        -- The safe's turn waits for the stash's whole turn: an office hides either, so the chunk
+        -- order would otherwise decide which of the two takes it.
+        if hiding and (not rec.done and advance(def, key, rec, s.salt, memo, deadline) == "yield"
+            or rec.done and rec.safe and not rec.safe.done
+                and advanceSafe(def, key, rec.safe, s.salt, rec.built, memo, deadline) == "yield") then
             memos[key] = memo
             return "yield"
         end
@@ -593,7 +788,7 @@ do
         local _, more = M.placeKeys(def, key, deadline)
         if more then return "yield" end
     end
-    M.addTeardown(PART, function() memos = {} end)
+    M.addTeardown(PART, function() memos, drawnEmpty = {}, {} end)
 
     -- THE BUDGET. Judging a big building reads every square of its rooms and walks its stairs:
     -- 516 ms for 43 rooms on 37x26 at the measured worst (docs/31). A chunk load hands its
@@ -644,7 +839,6 @@ do
 
     --- Every building with a square in this chunk joins the queue, which starts on it at once.
     function M.onLoadChunk(chunk)
-        if M.cfg("Enabled") ~= true then return end
         local origin = chunk:getGridSquare(0, 0, 0)
         if origin == nil then return end
         if found == nil then found = ArrayList.new() end

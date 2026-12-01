@@ -20,5 +20,13 @@
     "ContextMenu_LugliDMS_Route_torch": "Aufschneiden",
     "ContextMenu_LugliDMS_Route_bypass": "Tastenfeld kurzschließen",
     "ContextMenu_LugliDMS_Route_battery": "Tastenfeld mit Strom versorgen",
-    "ContextMenu_LugliDMS_ReadNote": "Notiz lesen"
+    "ContextMenu_LugliDMS_ReadNote": "Notiz lesen",
+    "ContextMenu_LugliDMS_Admin_place": "Admin: hier eine Versteckkiste abstellen",
+    "ContextMenu_LugliDMS_Admin": "Admin",
+    "ContextMenu_LugliDMS_Admin_show": "Beute anzeigen",
+    "ContextMenu_LugliDMS_Admin_load": "Aus der Tasche in der Hand füllen",
+    "ContextMenu_LugliDMS_Admin_clear": "Zurück zur eigenen Beute",
+    "ContextMenu_LugliDMS_Admin_key": "Gib mir ihren Schlüssel",
+    "ContextMenu_LugliDMS_Admin_code": "Sag mir ihren Code",
+    "ContextMenu_LugliDMS_Admin_remove": "Diese Kiste entfernen"
 }

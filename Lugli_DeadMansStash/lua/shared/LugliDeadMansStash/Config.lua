@@ -6,6 +6,10 @@
     is deliberately not remembered: on a loaded save the distribution-merge events fire while the
     page is still the main menu's, so pageLoaded() decides whether an answer is worth caching.
     World.lua's ticker calls M.refreshConfig(), so an admin's change applies without a restart.
+    A JOB'S LENGTH IS READ FRESH ON BOTH SIDES. The client's action (Actions.lua, DoorPick.lua)
+    and the authority's claim (World.lua, Doors.lua) each refresh first: a client kept its
+    connect-time TimeScale, so after a live sandbox change it timed every job on the old value
+    and the submit floor refused honest work (found 2026-11-24, docs/31 section 3).
 ]]
 
 require "LugliDeadMansStash/Core"
@@ -103,6 +107,7 @@ do
 
     --- Re-read the sandbox and adopt anything that changed. Returns true when something did.
     function M.refreshConfig()
+        if not pageLoaded() then return false end
         local fresh = readAll()
         if cache == nil then
             cache = fresh

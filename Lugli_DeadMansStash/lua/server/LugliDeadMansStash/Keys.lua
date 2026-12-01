@@ -25,16 +25,24 @@
 
     A SAFE'S CLUE NOTES TAKE THE SAME QUEUE. Each is its own entry (noteId: the gate id, "|note|",
     its number), minted once (notesGiven on the safe's record) as a found paper: NOTE_FORMS[n] is
-    its vanilla Literature item and its name ("Crumpled note: the office safe", the form's key
-    filled with Codes.clueNoteName), with one page, clue n of Codes.safeClues in the authority's
-    language. Notes 1 and 3 are placed like a key, in another room of the building than the
-    safe's; note NOTE_ON_BODY never is: it waits for the fallback, so the first zombie killed near
-    the building, the dead owner, carries it. Every note is read only, locked by NOTE_LOCKED_BY,
-    which no player's username can be (Literature.lockedBy is saved, Literature.java:307/378), so
-    vanilla offers Read Note even to a survivor with a pen (ISInventoryPaneContextMenu.lua:566),
-    and setCanBeWrite(true), also saved (flag 16), gives Base.Note, which its script leaves
-    unwritable, that menu at all. Each is tagged modData[Codes.NOTE_TAG] = the gate id. The queue
-    table keeps its saved name, `keys`.
+    its Literature item (the mod's own, scripts/lugli_deadmansstash_items.txt) and its name ("Crumpled note: the office safe", the form's key
+    filled with Codes.clueNoteName), with one page, clue n of Codes.safeClues. Name and page are
+    the note's words (Core's WORDS_TAG), as a key's name is: each machine says them in its own
+    language, the authority only where it can. Notes 1 and 3 are placed like a key, in another
+    room of the building than the safe's; note NOTE_ON_BODY never is: it waits for the fallback,
+    so the first zombie killed near the building, the dead owner, carries it. Every note is read
+    only, locked by NOTE_LOCKED_BY, which no player's username can be (Literature.lockedBy is
+    saved, Literature.java:307/378), so vanilla offers Read Note even to a survivor with a pen
+    (ISInventoryPaneContextMenu.lua:566); its script's CanBeWrite is what offers that menu at
+    all. Each is tagged
+    modData[Codes.NOTE_TAG] = the gate id. The queue table keeps its saved name, `keys`.
+
+    A NOTE MINTED WITHOUT ITS WORDS (by an earlier version) was named and written in the
+    authority's language, which a dedicated server lacks: it read its keys, and its page lost the
+    clue's numbers. noteWordsFor gives it its words again, for a survivor who has it in reach
+    only (carried, or in a container by them), so a note is never a way to ask for a clue without
+    finding it. Its room is kept nowhere: a name that already says it keeps it, any other is
+    named for "the safe".
 ]]
 
 require "LugliDeadMansStash/Core"
@@ -50,14 +58,14 @@ do
     local M = LugliDeadMansStash
     local PART = "Keys"
 
-    M.KEY_ITEM = "Base.Key1"
     M.KEY_NAME_PREFIX = "IG_UI_LugliDMS_Key_"
     M.KEY_FALLBACK_RANGE = 15
-    -- Each note's paper, by number: its vanilla Literature item and the key of its name.
+    -- Each note's paper, by number: its item, the key of its name, and the vanilla paper an
+    -- earlier version minted it as, which saves still hold.
     M.NOTE_FORMS = {
-        { item = "Base.Note", name = "IGUI_LugliDMS_NoteForm_1" },
-        { item = "Base.SheetPaper2", name = "IGUI_LugliDMS_NoteForm_2" },
-        { item = "Base.Notepad", name = "IGUI_LugliDMS_NoteForm_3" },
+        { item = "LugliDMS.NoteCrumpled", name = "IGUI_LugliDMS_NoteForm_1", legacy = "Base.Note" },
+        { item = "LugliDMS.NoteTorn", name = "IGUI_LugliDMS_NoteForm_2", legacy = "Base.SheetPaper2" },
+        { item = "LugliDMS.NotePad", name = "IGUI_LugliDMS_NoteForm_3", legacy = "Base.Notepad" },
     }
     M.NOTE_ON_BODY = 2
     -- A username no player can have: vanilla reads a note locked by anyone else as read only.
@@ -89,8 +97,11 @@ do
         if M.isGateKeyId(rec.keyId) then return rec.keyId end
         if type(s.keyIds) ~= "table" then s.keyIds = {} end
         local offset = M.hash("key|" .. tostring(gateId) .. "|" .. tostring(s.salt)) % M.KEY_ID_SPAN
-        while s.keyIds[tostring(M.KEY_ID_BASE + offset)] ~= nil do
+        -- A slot this gate holds is its own: a box whose record the store lost keeps its minted key.
+        local owner = s.keyIds[tostring(M.KEY_ID_BASE + offset)]
+        while owner ~= nil and owner ~= gateId do
             offset = (offset + 1) % M.KEY_ID_SPAN
+            owner = s.keyIds[tostring(M.KEY_ID_BASE + offset)]
         end
         local id = M.KEY_ID_BASE + offset
         s.keyIds[tostring(id)] = gateId
@@ -102,7 +113,10 @@ do
 
     -- Buildings with a key still to place: at[bkey] = { x, y, w, h }, and n of them, what
     -- OnZombieDead reads first, so a death costs one comparison while nothing is pending (Kahlua
-    -- has no next(), docs/15). Built from the store on first use.
+    -- has no next(), docs/15). cells["cx,cy"][bkey] = its rect, for every PENDING_CELL square
+    -- the building's footprint grown by KEY_FALLBACK_RANGE meets, so a death reads only the
+    -- buildings of its own cell. Built from the store on first use.
+    M.PENDING_CELL = 32
     local pending = nil
 
     local function rectOf(bkey)
@@ -117,21 +131,48 @@ do
         return false
     end
 
+    --- Call fn(cellKey) for every cell the building's rect, grown by the fallback range, meets.
+    local function eachCell(r, fn)
+        local size, range = M.PENDING_CELL, M.KEY_FALLBACK_RANGE
+        for cx = math.floor((r[1] - range) / size), math.floor((r[1] + r[3] + range) / size) do
+            for cy = math.floor((r[2] - range) / size), math.floor((r[2] + r[4] + range) / size) do
+                fn(cx .. "," .. cy)
+            end
+        end
+    end
+
     local function mark(bkey, on)
         if pending == nil then return end
-        local was = pending.at[bkey] ~= nil
-        if on and not was then
-            pending.at[bkey] = rectOf(bkey) or false
+        local was = pending.at[bkey]
+        if on and was == nil then
+            local r = rectOf(bkey)
+            pending.at[bkey] = r or false
             pending.n = pending.n + 1
-        elseif not on and was then
+            if r then
+                eachCell(r, function(c)
+                    local bucket = pending.cells[c]
+                    if bucket == nil then
+                        bucket = {}
+                        pending.cells[c] = bucket
+                    end
+                    bucket[bkey] = r
+                end)
+            end
+        elseif not on and was ~= nil then
             pending.at[bkey] = nil
             pending.n = pending.n - 1
+            if was then
+                eachCell(was, function(c)
+                    local bucket = pending.cells[c]
+                    if bucket ~= nil then bucket[bkey] = nil end
+                end)
+            end
         end
     end
 
     local function index()
         if pending ~= nil then return pending end
-        pending = { at = {}, n = 0 }
+        pending = { at = {}, cells = {}, n = 0 }
         for bkey, srec in pairs(M.store().stashes) do
             if hasKeys(srec) then mark(bkey, true) end
         end
@@ -161,6 +202,22 @@ do
         if not hasKeys(srec) then mark(bkey, false) end
     end
 
+    --- A gate left the world (Gating.retireGate): its key and its notes leave every building's
+    --- queue. Only the buildings with something queued are read.
+    function M.dropQueued(gateId)
+        local stashes = M.store().stashes
+        for bkey in pairs(index().at) do
+            local srec = stashes[bkey]
+            if hasKeys(srec) then
+                local ids = {}
+                for id, entry in pairs(srec.keys) do
+                    if id == gateId or (type(entry) == "table" and entry.gate == gateId) then ids[#ids + 1] = id end
+                end
+                for k = 1, #ids do drop(bkey, ids[k]) end
+            end
+        end
+    end
+
     --- Queue the key of a freshly sealed keyed gate on its building's stash record. False when the
     --- building has no record, the gate no key id, or the key is already queued or minted.
     function M.queueKey(bkey, gateId, roomId)
@@ -187,48 +244,176 @@ do
         return true
     end
 
-    --- A clue's text: its template filled with its args, positions as ordinal words.
-    function M.clueText(clue)
-        return M.Tf(clue.key, nil, unpack(M.clueArgs(clue)))
+    --- Note n's words: its form's name filled with its safe's room, the safe's number, and clue
+    --- n as page 1.
+    local function noteWords(n, roomName, no, clue)
+        return { name = M.NOTE_FORMS[n].name, of = M.clueNoteName(roomName), no = no, page = clue.key,
+            args = M.clueWords(clue) }
     end
 
     --- THE ONE PLACE A CLUE NOTE IS MADE: note n's paper, named for its form and the safe's room,
     --- read only, tagged with its safe, its one page clue n of the safe. nil when there is no clue n.
-    local function mintNote(entry, container)
+    function M.mintNote(entry, container)
         local safe = M.store().gates[entry.gate]
         local clue = M.safeClues(entry.gate, M.store().salt, entry.note)[entry.note]
         local form = M.NOTE_FORMS[entry.note]
         if clue == nil or form == nil then return nil end
         local item = container:AddItem(form.item)
         if item == nil then return nil end
-        item:setName(M.Tf(form.name, nil, M.T(M.clueNoteName(entry.name))) .. M.numberSuffix(safe.no))
-        item:setCustomName(true)
-        item:setCanBeWrite(true)
+        local plain = item:getName() .. M.numberSuffix(safe.no)
         item:setLockedBy(M.NOTE_LOCKED_BY)
         item:getModData()[M.NOTE_TAG] = tostring(entry.gate)
-        item:addPage(1, M.clueText(clue))
+        item:getModData()[M.WORDS_TAG] = noteWords(entry.note, entry.name, safe.no, clue)
+        M.voice(item, plain)
         if type(safe.notesGiven) ~= "table" then safe.notesGiven = {} end
         safe.notesGiven[tostring(entry.note)] = true
         M.debug(PART, "clue note " .. tostring(entry.note) .. " for " .. tostring(entry.gate) .. " minted")
         return item
     end
 
-    --- THE ONE PLACE A KEY IS MADE: into `container`, cut to the gate's stored id, named for its
-    --- kind. nil when the key was already minted or the gate has no id. A note entry is minted
-    --- as its note.
-    local function mint(gateId, entry, container)
-        if settled(gateId, entry) then return nil end
-        if type(entry) == "table" and entry.note ~= nil then return mintNote(entry, container) end
+    --- The note's number, from the vanilla paper an earlier version minted it as: NOTE_FORMS gives
+    --- each number its own. The mod's own papers were always minted with their words.
+    local function legacyNumberOf(item)
+        local fullType = item:getFullType()
+        for n = 1, #M.NOTE_FORMS do
+            if M.NOTE_FORMS[n].legacy == fullType then return n end
+        end
+        return nil
+    end
+
+    --- The item `itemId` in a container of `square` that `player` may open, a bag in one
+    --- included, or nil.
+    local function itemOnSquare(square, itemId, player, vehicles)
+        local wobs = square:getWorldObjects()
+        for i = 0, wobs:size() - 1 do
+            local it = wobs:get(i):getItem()
+            if it ~= nil then
+                if it:getID() == itemId then return it end
+                local inner = instanceof(it, "InventoryContainer") and it:getInventory() or nil
+                local found = inner ~= nil and inner:getItemWithIDRecursiv(itemId) or nil
+                if found ~= nil then return found end
+            end
+        end
+        local sobs = square:getStaticMovingObjects()
+        for i = 0, sobs:size() - 1 do
+            local c = sobs:get(i):getContainer()
+            local found = c ~= nil and c:getItemWithIDRecursiv(itemId) or nil
+            if found ~= nil then return found end
+        end
+        local objects = square:getObjects()
+        for i = 0, objects:size() - 1 do
+            local obj = objects:get(i)
+            for k = 0, obj:getContainerCount() - 1 do
+                local found = obj:getContainerByIndex(k):getItemWithIDRecursiv(itemId)
+                if found ~= nil then return found end
+            end
+        end
+        local vehicle = square:getVehicleContainer()
+        if vehicle ~= nil and not vehicles[vehicle] then
+            vehicles[vehicle] = true
+            for p = 0, vehicle:getPartCount() - 1 do
+                local c = vehicle:getPartByIndex(p):getItemContainer()
+                if c ~= nil and vehicle:canAccessContainer(p, player) then
+                    local found = c:getItemWithIDRecursiv(itemId)
+                    if found ~= nil then return found end
+                end
+            end
+        end
+        return nil
+    end
+
+    --- The item `itemId` within `player`'s reach as the authority has them standing: carried, or
+    --- in what vanilla's loot window lists (ISInventoryPage.refreshBackpacks, 42.22): the floor,
+    --- bodies, furniture and the vehicle parts they may open on the 3x3 squares around them that
+    --- their own square reaches. nil when out of reach.
+    function M.reachableItem(player, itemId)
+        local inv = player:getInventory()
+        local item = inv ~= nil and inv:getItemWithIDRecursiv(itemId) or nil
+        if item ~= nil then return item end
+        local here = player:getCurrentSquare()
+        if here == nil then return nil end
+        local cell, vehicles = getCell(), {}
+        for dy = -1, 1 do
+            for dx = -1, 1 do
+                local sq = cell:getGridSquare(here:getX() + dx, here:getY() + dy, here:getZ())
+                if sq ~= nil and (sq == here or here:canReachTo(sq)) then
+                    local found = itemOnSquare(sq, itemId, player, vehicles)
+                    if found ~= nil then return found end
+                end
+            end
+        end
+        return nil
+    end
+
+    --- The room an old note's name already says in this machine's words, so repairing it keeps
+    --- it: on a host with the mod's translations an earlier version named it rightly. nil when
+    --- its name says no room, as on a dedicated server, which named it by its keys.
+    local function roomSaid(item, n, no, clue)
+        local name = item:getName()
+        for room in pairs(M.NOTE_ROOMS) do
+            if M.wordsName(noteWords(n, room, no, clue)) == name then return room end
+        end
+        return nil
+    end
+
+    --- The words of the clue note `itemId` within `player`'s reach (reachableItem), given to a
+    --- note minted without them first: nil when no such note is in reach, false for one the
+    --- authority will not word. Item modData is the client's to write (SyncItemFieldsPacket
+    --- replaces it on the server, 42.22.2) but its type and lockedBy are not, so only a vanilla
+    --- paper an earlier version minted (its legacy type, locked by NOTE_LOCKED_BY) is worded,
+    --- and while its safe has a record only as a note that safe gave. A safe's record can be gone
+    --- (Carry retires an opened box carried off); its clue is its gate id's and the salt's, and
+    --- the number is the one the note's name ends in.
+    function M.noteWordsFor(player, itemId)
+        local item = M.reachableItem(player, itemId)
+        if item == nil then return nil end
+        local gateId = M.noteGateOf(item)
+        if gateId == nil then return false end
+        local words = M.wordsOf(item)
+        if words ~= nil then return words end
+        local n = legacyNumberOf(item)
+        if n == nil or item:getLockedBy() ~= M.NOTE_LOCKED_BY then return false end
+        local safe, no = M.store().gates[gateId], nil
+        if type(safe) == "table" then
+            if type(safe.notesGiven) ~= "table" or safe.notesGiven[tostring(n)] ~= true then return false end
+            no = safe.no
+        else
+            no = tonumber(string.match(item:getName(), " #(%d+)$"))
+        end
+        local clue = M.safeClues(gateId, M.store().salt, n)[n]
+        if clue == nil then return false end
+        words = noteWords(n, roomSaid(item, n, no, clue), no, clue)
+        item:getModData()[M.WORDS_TAG] = words
+        M.voice(item)
+        M.debug(PART, "clue note " .. tostring(n) .. " for " .. tostring(gateId) .. " given its words")
+        return words
+    end
+
+    --- THE ONE PLACE A KEY IS MADE: its kind's key into `container`, cut to the gate's stored id,
+    --- named for its kind. nil for a gate of a kind no key opens. Never marks the key given: a
+    --- key an admin is handed (World.lua) leaves the world's own key still to find.
+    function M.cutKey(gateId, container)
         local gate = M.store().gates[gateId]
-        local item = container:AddItem(M.KEY_ITEM)
+        local kind = type(gate) == "table" and M.KINDS[gate.kind] or nil
+        local keyItem = kind ~= nil and kind.keyItem or nil
+        if keyItem == nil then return nil end
+        local item = container:AddItem(keyItem)
         if item == nil then return nil end
         item:setKeyId(gate.keyId)
-        -- A missing phrase echoes its key: the key keeps the vanilla name rather than show that.
-        local phrase = M.KEY_NAME_PREFIX .. tostring(gate.kind)
-        local okName, name = pcall(getText, phrase)
-        if not (okName and type(name) == "string" and name ~= phrase) then name = item:getName() end
-        item:setName(name .. M.numberSuffix(gate.no))
-        item:setCustomName(true)
+        local plain = item:getName() .. M.numberSuffix(gate.no)
+        item:getModData()[M.WORDS_TAG] = { name = M.KEY_NAME_PREFIX .. tostring(gate.kind), no = gate.no }
+        M.voice(item, plain)
+        return item
+    end
+
+    --- The gate's key minted once into `container`. nil when the key was already minted or the
+    --- gate has no id. A note entry is minted as its note.
+    local function mint(gateId, entry, container)
+        if settled(gateId, entry) then return nil end
+        if type(entry) == "table" and entry.note ~= nil then return M.mintNote(entry, container) end
+        local item = M.cutKey(gateId, container)
+        if item == nil then return nil end
+        local gate = M.store().gates[gateId]
         gate.keyGiven = true
         M.debug(PART, "key for " .. tostring(gateId) .. " minted")
         return item
@@ -312,11 +497,6 @@ do
         return best
     end
 
-    --- The container of the building's furniture the key for a box in `roomId` goes in, or nil.
-    function M.keyHolder(def, roomId, seed)
-        return pickHolder(holdersOf(def), roomId, seed)
-    end
-
     --- Place what keys this building still owes, once it is fully streamed in. Stash calls it on
     --- every visit. With a deadline (getTimestampMs) it stops once that passes, one entry minted
     --- at least. Returns how many it placed, and true when it stopped with entries left to try.
@@ -378,10 +558,12 @@ do
         local idx = index()
         if idx.n <= 0 or zombie == nil then return nil end
         local zx, zy = zombie:getX(), zombie:getY()
+        local bucket = idx.cells[math.floor(zx / M.PENDING_CELL) .. "," .. math.floor(zy / M.PENDING_CELL)]
+        if bucket == nil then return nil end
         local range2 = M.KEY_FALLBACK_RANGE * M.KEY_FALLBACK_RANGE
         local stashes = M.store().stashes
-        for bkey, r in pairs(idx.at) do
-            if r and dist2(r, zx, zy) <= range2 then
+        for bkey, r in pairs(bucket) do
+            if dist2(r, zx, zy) <= range2 then
                 local srec = stashes[bkey]
                 if hasKeys(srec) then
                     local order = bodyFirst(srec.keys)

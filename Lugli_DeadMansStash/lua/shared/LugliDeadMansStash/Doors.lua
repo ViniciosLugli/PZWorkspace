@@ -1,14 +1,15 @@
 --[[
     Doors
-    A Locksmith picks a locked building door: the rule (who, which door, what tool, how long, the
-    odds) and the authority's answer to it (claim, release, submit, the roll, the unlock).
+    A Locksmith picks a locked building door: the rule (who, which door, what tool, how long) and
+    the authority's answer to it (claim, release, submit, the unlock).
 
     VANILLA HAS NO DOOR PICK, only the crowbar (ISForceOpen.lua, where a Burglar halves the fail
     chance), so this is the Locksmith's alone; a Burglar keeps hotwiring and forcing. It unlocks
-    and never locks. The numbers are the lockbox pick's, through Gates' own tool, odds and time
-    (findRouteTool, routeChance, routeTimeFactor): Neat Lockpicking's picks, a paperclip or a
-    screwdriver, the Locksmith's and Dextrous' time, Nimble and Lockpicking odds, a failed try
-    using up the pick or wearing a store lockpick (spendPick), and no jam.
+    and never locks. The numbers are the lockbox pick's, through Gates' own tool, time and play
+    (findRouteTool, routeTimeFactor, routePlay): Neat Lockpicking's picks, a paperclip or a
+    screwdriver, the Locksmith's and Dextrous' time, the pins Nimble and Lockpicking ease, and a
+    session with an overset pin using up the pick or wearing a store lockpick (spendPick), on the
+    submit or the put-down. A cleared pick always opens: nothing is rolled.
 
     WHICH DOOR. An IsoDoor, or an IsoThumpable that is a door, closed and locked, as vanilla's
     force menu judges it (ISWorldObjectContextMenuLogic.canPlayerForceDoor): never force-locked,
@@ -32,6 +33,7 @@
 require "LugliDeadMansStash/Core"
 require "LugliDeadMansStash/Config"
 require "LugliDeadMansStash/Gates"
+require "LugliDeadMansStash/Rounds"
 
 LugliDeadMansStash = LugliDeadMansStash or {}
 
@@ -51,9 +53,11 @@ do
     M.REASON_DOOR_SAFEHOUSE = "IGUI_LugliDMS_DoorSafehouse"
 
     -- Between two commands from one survivor, and the share of the pick a submit must come back
-    -- after, both as World.lua's (RATE_MS, SUBMIT_FLOOR), kept here so neither file waits on the other.
+    -- after less its network allowance, all as World.lua's (RATE_MS, SUBMIT_FLOOR, SUBMIT_SLACK),
+    -- kept here so neither file waits on the other.
     M.DOOR_RATE_MS = 200
     M.DOOR_SUBMIT_FLOOR = 0.7
+    M.DOOR_SUBMIT_SLACK = 0.5
 
     local function call(obj, method, ...)
         local fn = obj ~= nil and obj[method] or nil
@@ -169,8 +173,9 @@ do
         if tool == nil then return refuse(M.REASON_NO_TOOL, true) end
         local seconds = def.seconds * M.routeTimeFactor(player, "pick") * (M.finite(M.cfg("TimeScale")) or 1)
         local noise = math.floor(def.noise * (M.finite(M.cfg("NoiseScale")) or 1) + 0.5)
-        return { ok = true, offered = true, tool = tool, chance = M.routeChance(player, "pick", tool),
-            seconds = seconds, noise = noise, spends = M.spendKind(def, tool), xp = def.xp, skill = def.skill }
+        return { ok = true, offered = true, tool = tool,
+            seconds = seconds, noise = noise, spends = M.spendKind(def, tool), xp = def.xp, skill = def.skill,
+            play = M.routePlay(player, "pick", tool) }
     end
 
     --- The first door among the clicked objects, else on their squares, that the menu could offer.
@@ -253,10 +258,24 @@ do
         return door
     end
 
+    M.DOOR_TRACE_MS = 1000
+    local tracedAt = {}
+
     --- The answer names the door as the request did, so the asker finds its own action by it.
     local function answer(player, args, outcome, extra)
         local out = { outcome = outcome }
         for k, v in pairs(extra or {}) do out[k] = v end
+        -- Every refusal leaves a console line, DebugLog or not, one a survivor a second at most
+        -- (World.lua's trace, same reason).
+        local who, t = nameOf(player), now()
+        if outcome == "refused" and (tracedAt[who] == nil or t - tracedAt[who] >= M.DOOR_TRACE_MS) then
+            tracedAt[who] = t
+            M.log(PART, "refused " .. nameOf(player) .. " at door " .. tostring(type(args) == "table" and args.x) .. ","
+                .. tostring(type(args) == "table" and args.y) .. ": " .. tostring(out.reason)
+                .. (out.detail ~= nil and (" (" .. tostring(out.detail) .. ")") or "")
+                .. (M.isMultiplayer() and "" or " [single player]"))
+        end
+        out.detail = nil
         if type(args) == "table" then
             out.id = tostring(args.x) .. "," .. tostring(args.y) .. "," .. tostring(args.z) .. "," .. tostring(args.i)
         end
@@ -281,17 +300,34 @@ do
         local door = doorAt(args)
         if door == nil then return answer(player, args, "refused", { reason = "IGUI_LugliDMS_Gone" }) end
         local _, id = M.doorArgs(door)
+        -- The length is fixed here on the sandbox as it is now, as the client's action read it.
+        M.refreshConfig()
         local check = M.doorPickCheck(player, door, true)
         if not check.ok then return answer(player, args, "refused", { reason = check.reason }) end
-        claims[who] = { id = id, at = now(), seconds = check.seconds }
+        -- The ease is this survivor's own, so the floor counts the pins its game really deals.
+        claims[who] = { id = id, at = now(), seconds = check.seconds, ease = check.play.ease }
+        -- The length is the authority's: the client's pick takes it over (DoorPick.lua), so the
+        -- floor below never judges a length the two sides derived apart.
+        answer(player, args, "claimed", { seconds = check.seconds })
     end
 
+    --- An overset pin's cost, once a session (Gates.playFails): the pick used up or worn.
+    local function chargeFails(check, args)
+        if M.playFails(args.fails) <= 0 or not check.ok then return nil end
+        if check.spends ~= "use" and check.spends ~= "wear" then return nil end
+        M.spendPick(check.tool, check.spends)
+        return check.spends
+    end
+
+    --- A pick put down pays for its overset pins there, so stopping after one dodges nothing.
     local function release(player, args, who)
         local door = doorAt(args)
         local held = claims[who]
         if held == nil or door == nil then return end
         local _, id = M.doorArgs(door)
-        if held.id == id then claims[who] = nil end
+        if held.id ~= id then return end
+        claims[who] = nil
+        chargeFails(M.doorPickCheck(player, door, false), args)
     end
 
     local function submit(player, args, who)
@@ -303,8 +339,10 @@ do
             return answer(player, args, "refused", { reason = "IGUI_LugliDMS_NotClaimed" })
         end
         claims[who] = nil
-        if not floorExempt(player) and (now() - held.at) / 1000 < held.seconds * M.DOOR_SUBMIT_FLOOR then
-            return answer(player, args, "refused", { reason = "IGUI_LugliDMS_TooSoon" })
+        local floor = math.max(0, M.roundShortest("pick", 0, held.seconds, held.ease) * M.DOOR_SUBMIT_FLOOR - M.DOOR_SUBMIT_SLACK)
+        if not floorExempt(player) and (now() - held.at) / 1000 < floor then
+            return answer(player, args, "refused", { reason = "IGUI_LugliDMS_TooSoon", detail = string.format(
+                "after %.2f s of %.2f s, floor %.2f s", (now() - held.at) / 1000, held.seconds, floor) })
         end
         -- Everything again from this survivor as it is now: the trait, the tool, the reach, the lock.
         local recheck = M.doorPickCheck(player, door, true)
@@ -313,17 +351,13 @@ do
         if recheck.noise > 0 and addSound ~= nil then
             pcall(addSound, player, sq:getX(), sq:getY(), sq:getZ(), recheck.noise, recheck.noise)
         end
-        if ZombRand(1000) >= recheck.chance * 1000 then
-            M.spendPick(recheck.tool, recheck.spends)
-            if recheck.skill ~= nil then M.grantXp(player, recheck.skill.perk, recheck.skill.failed) end
-            M.debug(PART, nameOf(player) .. " failed to pick the door at " .. id)
-            return answer(player, args, "failed", { spent = recheck.spends })
-        end
+        -- A cleared pick opens: the overset pins cost the pick, never the door.
+        local spent = chargeFails(recheck, args)
         unlock(door)
         M.grantXp(player, recheck.xp.perk, recheck.xp.amount)
         if recheck.skill ~= nil then M.grantXp(player, recheck.skill.perk, recheck.skill.opened) end
-        M.debug(PART, nameOf(player) .. " picked the door at " .. id)
-        answer(player, args, "opened")
+        M.debug(PART, nameOf(player) .. " picked the door at " .. id .. (spent ~= nil and (" (" .. spent .. ")") or ""))
+        answer(player, args, "opened", { spent = spent })
     end
 
     local HANDLERS = { [M.DOOR_CLAIM] = claim, [M.DOOR_RELEASE] = release, [M.DOOR_SUBMIT] = submit }
@@ -334,21 +368,40 @@ do
         if fn == nil or player == nil then return end
         local who = nameOf(player)
         local t = now()
-        if lastAt[who] ~= nil and t - lastAt[who] < M.DOOR_RATE_MS and command ~= M.DOOR_RELEASE then
+        -- THE HOLDER'S OWN SUBMIT IS NEVER RATE LIMITED (World.lua's same rule): a short pick lands
+        -- it inside the limit of its own claim, and refused it lost the cleared pick.
+        local held, holds = claims[who], false
+        if command == M.DOOR_SUBMIT and held ~= nil then
+            local door = doorAt(args)
+            holds = door ~= nil and select(2, M.doorArgs(door)) == held.id
+        end
+        if M.within(t, lastAt[who], M.DOOR_RATE_MS) and command ~= M.DOOR_RELEASE and not holds then
             return answer(player, args, "refused", { reason = "IGUI_LugliDMS_Wait" })
         end
         lastAt[who] = t
         fn(player, args, who)
     end
 
+    --- The wire's door pick handler (server/DoorPick.lua). ONE BAD REQUEST FAILS ALONE: a throw
+    --- reaching M.addHandler would unregister it, and every door pick on the server with it.
+    function M.doorPickCommand(module, command, player, args)
+        if module ~= M.DOOR_MODULE then return end
+        local ok, err = pcall(M.doorPickServe, player, command, args)
+        if not ok then M.defect(PART, tostring(command) .. " from " .. nameOf(player) .. " failed: " .. tostring(err)) end
+    end
+
     --- Forget every claim and every rate stamp older than a minute; all of it when `all`.
     function M.doorPickSweep(all)
         local t = now()
         for who, held in pairs(claims) do
-            if all or t - held.at > (held.seconds * 2 + 30) * 1000 then claims[who] = nil end
+            -- A played pick stands while its player waits (Rounds.lua): as long as a box's claim lives.
+            if all or t - held.at > M.playClaimSeconds(held.seconds) * 1000 then claims[who] = nil end
         end
         for who, at in pairs(lastAt) do
             if all or t - at > 60000 then lastAt[who] = nil end
+        end
+        for who, at in pairs(tracedAt) do
+            if all or t - at > 60000 then tracedAt[who] = nil end
         end
     end
 end

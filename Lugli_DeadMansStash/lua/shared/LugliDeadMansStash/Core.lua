@@ -15,6 +15,9 @@ do
     M.MOD_ID = "Lugli_DeadMansStash"
     M.SANDBOX_PAGE = "LugliDMS"
     M.MODDATA_KEY = "LugliDMS"
+    -- Tiles from the survivor to the gate's square centre, on the same floor: the authority's reach
+    -- (World.lua), which the work and the code window hold too, so neither plays on past it.
+    M.REACH = 2.5
     -- The key every gated world object carries in its own modData.
     M.OBJ_KEY = "LugliDMS"
 
@@ -25,12 +28,20 @@ do
     M.NET_RELEASE = "release"  -- client -> authority: I put it down unfinished, keep my progress
     M.NET_SUBMIT  = "submit"   -- client -> authority: my timed action finished, resolve the route
     M.NET_RESULT  = "result"   -- authority -> that client: what the route did
+    M.NET_CLAIMED = "claimed"  -- authority -> that client: the claim holds, and the work lasts `seconds`
     M.NET_BUSY    = "busy"     -- authority -> that client: refused silently (rate limit, someone else)
     M.NET_OPENED  = "opened"   -- authority -> every client: this gate is open, redraw what shows it
     M.NET_ALARM   = "alarm"    -- authority -> clients near it: a safe's alarm went off at x, y, z
     M.NET_PLACED  = "placed"   -- authority -> every client: a box went in at x, y, z, check you have it
     M.NET_RESEND  = "resend"   -- client -> authority: x, y, z is loaded here and holds no box, send it again
-    M.NET_SOUND   = "sound"    -- authority -> clients near a box but not its worker: how its answer sounded
+    M.NET_SOUND   = "sound"    -- authority -> clients near a box but not its worker: how its answer or loud work sounded
+    M.NET_WORK_SOUND = "worksound" -- client -> authority: my world route's work just played this slot
+    M.NET_LOOP    = "loop"     -- authority -> clients near a box but not its worker: its work's running sound, or its stop
+    M.NET_WORDS   = "words"    -- client -> authority: these notes I carry have no words; and back: their words
+    M.NET_ADMIN   = "admin"    -- an admin -> authority: place, load, clear, key or code; and back: how it went
+    -- A words request names at most this many notes, and is honoured once a second per survivor.
+    M.WORDS_ASK_MAX = 16
+    M.WORDS_RATE_MS = 1000
     -- A resend is asked and honoured within this many tiles of the survivor on each axis: a client
     -- loads at most 19 chunks across (IsoChunkMap.java:120) centred on its own chunk
     -- (UdpConnection.isRelevantTo, :212), so 9 chunks and 7 tiles, 79, is the farthest it holds.
@@ -54,6 +65,19 @@ do
     --- server and in single player: exactly one process per world. isServer() is false in single
     --- player, so it cannot be the test.
     function M.isWorldAuthority() return not IS_CLIENT end
+
+    --- MAY THIS SURVIVOR RUN THE ADMIN COMMANDS: in multiplayer a role with vanilla's item-spawn
+    --- right (Capability.AddItem, as server/ClientCommands.lua asks), in single player only a game
+    --- run with -debug. The authority asks on every command; a client asks only to show the menu.
+    function M.isAdmin(player)
+        if player == nil then return false end
+        if M.isMultiplayer() then
+            local ok, yes = pcall(function() return player:getRole():hasCapability(Capability.AddItem) end)
+            return ok and yes == true
+        end
+        local ok, on = pcall(function() return getCore():getDebug() end)
+        return ok and on == true
+    end
 
     function M.envName()
         if M.isDedicatedServer() then return "dedicated server" end
@@ -136,6 +160,12 @@ do
     local tickerHandler = nil
     M.TICKER_GIVE_UP = 20
 
+    --- Whether `at` was less than `ms` ago. A time ahead of now (the machine's clock set back) is
+    --- long past, so no wait or limit hangs on for as long as the clock went back.
+    function M.within(now, at, ms)
+        return at ~= nil and now >= at and now - at < ms
+    end
+
     --- Run fn every `seconds` (a number, or a function returning one). Zero means every frame.
     function M.addTicker(part, seconds, fn)
         tickers[#tickers + 1] = { part = part, at = 0, every = seconds, fn = fn, streak = 0, failures = 0 }
@@ -150,7 +180,7 @@ do
                         every = okE and v or 0
                     end
                     if type(every) ~= "number" or every < 0 then every = 0 end
-                    if now >= t.at then
+                    if now >= t.at or t.at - now > every * 1000 then
                         t.at = now + every * 1000
                         local ok, err = pcall(t.fn)
                         if ok then
@@ -214,6 +244,142 @@ do
         if v < lo then return lo end
         if v > hi then return hi end
         return v
+    end
+
+    --- `bag` added to the list `bags` once.
+    function M.addBag(bags, bag)
+        for k = 1, #bags do
+            if bags[k] == bag then return end
+        end
+        bags[#bags + 1] = bag
+    end
+
+    --- " #12" for a box numbered 12 (Gating.numberGate), "" for one with none: what a box's
+    --- title, its key's name and its notes' names end in.
+    function M.numberSuffix(no)
+        local n = tonumber(no)
+        if n == nil then return "" end
+        return " #" .. tostring(math.floor(n))
+    end
+
+    -- THE AUTHORITY NEVER WRITES A PLAYER'S TEXT. A dedicated server's getText misses the mod's
+    -- own translations (a clue note minted there read "IGUI_LugliDMS_NoteForm_1 #6614"), and a
+    -- server that found them would still write its own language for every player. So a key or a
+    -- clue note keeps its words as keys and numbers in modData[WORDS_TAG], and each machine names
+    -- it and writes its page in its own language (voice):
+    --   name  the key of its name, %1 filled with `of` when there is one
+    --   of    the key filling the name's %1, or nil
+    --   no    the box's number, ending the name as numberSuffix does, or nil
+    --   page  the key of page 1, or nil for an item with no page
+    --   args  the page's %1.., each a number or a key
+    M.WORDS_TAG = "LugliDMSWords"
+    local WORDS_ARGS_MAX = 8
+
+    local function ownKey(v) return type(v) == "string" and string.find(v, "^IG_?UI_LugliDMS_") ~= nil end
+
+    --- The item's words, or nil for an item minted without them or with any of them malformed.
+    function M.wordsOf(item)
+        if item == nil or not item:hasModData() then return nil end
+        local w = item:getModData()[M.WORDS_TAG]
+        if type(w) ~= "table" or not ownKey(w.name) then return nil end
+        if (w.of ~= nil and not ownKey(w.of)) or (w.page ~= nil and not ownKey(w.page)) then return nil end
+        if w.no ~= nil and M.finite(w.no) == nil then return nil end
+        if w.args ~= nil then
+            if type(w.args) ~= "table" or w.page == nil or #w.args > WORDS_ARGS_MAX then return nil end
+            for i = 1, #w.args do
+                if M.finite(w.args[i]) == nil and not ownKey(w.args[i]) then return nil end
+            end
+        end
+        return w
+    end
+
+    --- getText of `key` with its args, or nil where this machine has no such translation.
+    local function said(key, ...)
+        local s = M.Tf(key, "", ...)
+        if s == "" then return nil end
+        return s
+    end
+
+    --- The name `w` gives an item here, or nil where any of its keys is missing.
+    function M.wordsName(w)
+        local s
+        if w.of == nil then
+            s = said(w.name)
+        else
+            local of = said(w.of)
+            s = of ~= nil and said(w.name, of) or nil
+        end
+        if s == nil then return nil end
+        return s .. M.numberSuffix(w.no)
+    end
+
+    --- The page `w` writes here, or nil for no page or where any of its keys is missing.
+    function M.wordsPage(w)
+        if w.page == nil then return nil end
+        local args = {}
+        for i = 1, #(w.args or {}) do
+            local a = w.args[i]
+            if type(a) == "string" then
+                a = said(a)
+                if a == nil then return nil end
+            end
+            args[i] = a
+        end
+        return said(w.page, unpack(args))
+    end
+
+    --- Name the item and write its page from its words, in this machine's language. Where this
+    --- machine misses a key the item keeps what it has, or is named `fallback` when one is given.
+    --- False for an item with no words.
+    function M.voice(item, fallback)
+        local w = M.wordsOf(item)
+        if w == nil then return false end
+        local name = M.wordsName(w) or fallback
+        if name ~= nil and item:getName() ~= name then
+            item:setName(name)
+            item:setCustomName(true)
+        end
+        local page = M.wordsPage(w)
+        if page ~= nil and item:seePage(1) ~= page then item:addPage(1, page) end
+        return true
+    end
+
+    function M.squareOfObject(obj)
+        local okSq, sq = pcall(function() return obj:getSquare() end)
+        if okSq then return sq end
+        return nil
+    end
+
+    --- The first sealed gate (M.sealedGateOf, Actions.lua) standing on this square.
+    function M.gateOnSquare(sq)
+        local list = sq:getObjects()
+        for i = 0, list:size() - 1 do
+            local o = list:get(i)
+            local md = M.sealedGateOf(o)
+            if md ~= nil then return o, md end
+        end
+        return nil
+    end
+
+    --- The first sealed gate among right-clicked objects, else on their squares: a click on the
+    --- floor beside a crate, or on a shelf stacked over it, still finds it. The box's own menu and
+    --- the test kit's both read it, so they find the same box.
+    function M.gateAmong(worldObjects)
+        if type(worldObjects) ~= "table" then return nil end
+        for _, obj in ipairs(worldObjects) do
+            local md = M.sealedGateOf(obj)
+            if md ~= nil then return obj, md end
+        end
+        local seen = {}
+        for _, obj in ipairs(worldObjects) do
+            local sq = M.squareOfObject(obj)
+            if sq ~= nil and not seen[sq] then
+                seen[sq] = true
+                local o, md = M.gateOnSquare(sq)
+                if o ~= nil then return o, md end
+            end
+        end
+        return nil
     end
 
     --- Every player this process can see. getOnlinePlayers() is the connected list on a server and

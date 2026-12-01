@@ -27,7 +27,7 @@
     "Sandbox_LugliDMS_SafeLockoutHours": "Safesperre (Stunden)",
     "Sandbox_LugliDMS_SafeLockoutHours_tooltip": "Wie viele Spielstunden ein Tastenfeldsafe nach zu vielen falschen Codes jeden Code ablehnt. Ein Drehradsafe sperrt halb so lange. Nie kürzer als eine Spielminute, auch bei 0.",
     "Sandbox_LugliDMS_SafeAlarm": "Safealarm",
-    "Sandbox_LugliDMS_SafeAlarm_tooltip": "Ein Tastenfeldsafe, der dich aussperrt oder den du nicht kurzschließen kannst, löst einen lauten Alarm aus, der Zombies von weit her anlockt.",
+    "Sandbox_LugliDMS_SafeAlarm_tooltip": "Ein Tastenfeldsafe, der dich aussperrt oder bei dessen Kurzschließen ein Draht funkt, löst einen lauten Alarm aus, der Zombies von weit her anlockt.",
     "Sandbox_LugliDMS_CluesPerSafe": "Hinweise pro Safe",
     "Sandbox_LugliDMS_CluesPerSafe_tooltip": "Wie viele Zettel mit einem Hinweis auf den Code jeder Safe hinterlässt, im selben Gebäude oder bei einem Zombie in der Nähe. Ein Zettel allein lässt noch viele Codes offen, zwei zusammen eine Handvoll (3 bis 10) zum Ausprobieren, und keine Kombination von Zetteln verrät den ganzen Code. 0: keine Zettel, dann bleiben Aufbohren, der Schweißbrenner, das Abhören des Drehrads oder das Kurzschließen des Tastenfelds.",
     "Sandbox_LugliDMS_DebugLog": "Debug-Log",

@@ -27,7 +27,7 @@
     "Sandbox_LugliDMS_SafeLockoutHours": "Safe lockout (hours)",
     "Sandbox_LugliDMS_SafeLockoutHours_tooltip": "How many in-game hours a keypad safe refuses every code after too many wrong ones. A dial safe locks for half as long. Never under one in-game minute, even at 0.",
     "Sandbox_LugliDMS_SafeAlarm": "Safe alarm",
-    "Sandbox_LugliDMS_SafeAlarm_tooltip": "A keypad safe that locks you out, or that you fail to hotwire, sets off a loud alarm that draws zombies from far away.",
+    "Sandbox_LugliDMS_SafeAlarm_tooltip": "A keypad safe that locks you out, or whose wiring you spark while hotwiring it, sets off a loud alarm that draws zombies from far away.",
     "Sandbox_LugliDMS_CluesPerSafe": "Clues per safe",
     "Sandbox_LugliDMS_CluesPerSafe_tooltip": "How many notes with a hint to the code each safe leaves behind, in the same building or on a zombie nearby. One note alone still leaves many codes possible, two together leave a handful (3 to 10) to try, and no set of notes ever gives the whole code. 0: no notes, so drilling, the blow torch, cracking the dial or hotwiring the keypad are the ways in.",
     "Sandbox_LugliDMS_DebugLog": "Debug log",

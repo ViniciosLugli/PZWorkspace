@@ -405,4 +405,84 @@ module LugliDMS
         static = true,
         cullFace = None,
     }
+
+    model Stash_Opened_N_Deep
+    {
+        mesh = LugliDMS/Stash_Opened_LidEastDeep,
+        texture = LugliDMS/Stash_Opened_N_Deep,
+        scale = 1.0,
+        undoCoreScale = true,
+        static = true,
+        cullFace = None,
+    }
+
+    model Stash_Opened_W_Deep
+    {
+        mesh = LugliDMS/Stash_Opened_LidWestDeep,
+        texture = LugliDMS/Stash_Opened_W_Deep,
+        scale = 1.0,
+        undoCoreScale = true,
+        static = true,
+        cullFace = None,
+    }
+
+    model Stash_Opened_S_Deep
+    {
+        mesh = LugliDMS/Stash_Opened_LidWestDeep,
+        texture = LugliDMS/Stash_Opened_S_Deep,
+        scale = 1.0,
+        undoCoreScale = true,
+        static = true,
+        cullFace = None,
+    }
+
+    model Stash_Opened_E_Deep
+    {
+        mesh = LugliDMS/Stash_Opened_LidEastDeep,
+        texture = LugliDMS/Stash_Opened_E_Deep,
+        scale = 1.0,
+        undoCoreScale = true,
+        static = true,
+        cullFace = None,
+    }
+
+    model Stash_Opened_N_Shallow
+    {
+        mesh = LugliDMS/Stash_Opened_LidEastShallow,
+        texture = LugliDMS/Stash_Opened_N_Shallow,
+        scale = 1.0,
+        undoCoreScale = true,
+        static = true,
+        cullFace = None,
+    }
+
+    model Stash_Opened_W_Shallow
+    {
+        mesh = LugliDMS/Stash_Opened_LidWestShallow,
+        texture = LugliDMS/Stash_Opened_W_Shallow,
+        scale = 1.0,
+        undoCoreScale = true,
+        static = true,
+        cullFace = None,
+    }
+
+    model Stash_Opened_S_Shallow
+    {
+        mesh = LugliDMS/Stash_Opened_LidWestShallow,
+        texture = LugliDMS/Stash_Opened_S_Shallow,
+        scale = 1.0,
+        undoCoreScale = true,
+        static = true,
+        cullFace = None,
+    }
+
+    model Stash_Opened_E_Shallow
+    {
+        mesh = LugliDMS/Stash_Opened_LidEastShallow,
+        texture = LugliDMS/Stash_Opened_E_Shallow,
+        scale = 1.0,
+        undoCoreScale = true,
+        static = true,
+        cullFace = None,
+    }
 }

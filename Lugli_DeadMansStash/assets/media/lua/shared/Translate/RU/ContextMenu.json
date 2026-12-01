@@ -20,5 +20,13 @@
     "ContextMenu_LugliDMS_Route_torch": "Вскрыть горелкой",
     "ContextMenu_LugliDMS_Route_bypass": "Замкнуть провода клавиатуры",
     "ContextMenu_LugliDMS_Route_battery": "Запитать клавиатуру",
-    "ContextMenu_LugliDMS_ReadNote": "Прочитать записку"
+    "ContextMenu_LugliDMS_ReadNote": "Прочитать записку",
+    "ContextMenu_LugliDMS_Admin_place": "Админ: поставить здесь тайник",
+    "ContextMenu_LugliDMS_Admin": "Админ",
+    "ContextMenu_LugliDMS_Admin_show": "Показать его добычу",
+    "ContextMenu_LugliDMS_Admin_load": "Заполнить из сумки в руке",
+    "ContextMenu_LugliDMS_Admin_clear": "Вернуть его собственную добычу",
+    "ContextMenu_LugliDMS_Admin_key": "Дать мне его ключ",
+    "ContextMenu_LugliDMS_Admin_code": "Сказать мне его код",
+    "ContextMenu_LugliDMS_Admin_remove": "Убрать этот ящик"
 }

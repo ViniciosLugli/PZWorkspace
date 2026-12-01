@@ -20,5 +20,13 @@
     "ContextMenu_LugliDMS_Route_torch": "잘라서 열기",
     "ContextMenu_LugliDMS_Route_bypass": "키패드 배선 따기",
     "ContextMenu_LugliDMS_Route_battery": "키패드에 전원 넣기",
-    "ContextMenu_LugliDMS_ReadNote": "쪽지 읽기"
+    "ContextMenu_LugliDMS_ReadNote": "쪽지 읽기",
+    "ContextMenu_LugliDMS_Admin_place": "관리자: 여기에 은닉 상자 놓기",
+    "ContextMenu_LugliDMS_Admin": "관리자",
+    "ContextMenu_LugliDMS_Admin_show": "전리품 보기",
+    "ContextMenu_LugliDMS_Admin_load": "손에 든 가방으로 채우기",
+    "ContextMenu_LugliDMS_Admin_clear": "원래 전리품으로 되돌리기",
+    "ContextMenu_LugliDMS_Admin_key": "그 열쇠 주기",
+    "ContextMenu_LugliDMS_Admin_code": "그 비밀번호 알려 주기",
+    "ContextMenu_LugliDMS_Admin_remove": "이 상자 치우기"
 }

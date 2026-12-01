@@ -1,6 +1,7 @@
-/* The sounds Lugli - Dead Man's Stash ships. Every clip is a loose OGG under media/sound, cut and
- * encoded by tools/dms-audio.sh from the CC0 recordings in art/dms-audio/ (SOURCES.md there); a
- * mod cannot ship an FMOD bank, so `event =` is never an option here.
+/* The sounds Lugli - Dead Man's Stash ships. Its own clips are loose OGGs under media/sound, cut
+ * and encoded by tools/dms-audio.sh from the CC0 recordings in art/dms-audio/ (SOURCES.md there).
+ * A mod cannot ship an FMOD bank, but `event =` may name an event in vanilla's banks: the raised
+ * vanilla cues at the end of this file do.
  *
  * EVERY VALUE CARRIES A TRAILING COMMA, INCLUDING THE LAST. ScriptParser.readBlock emits a
  * value only when it reaches a ',' and returns immediately on '}', so a final key without one
@@ -8,12 +9,19 @@
  *
  * Names are prefixed because GameSounds keys one flat map on the bare name and ignores the
  * module, so a later-loading mod with the same name would replace ours. Several clip blocks are
- * variants of one sound: the engine picks one per play.
+ * variants of one sound: the engine picks one per play (GameSound.getRandomClip). A clip's volume
+ * and pitch are fixed here, so every one-shot heard more than once a session has three or four
+ * clips, other cuts of its session or the same cut at another rate; the client sets each world
+ * one-shot's instance volume a little under it (Sounds.shotVolume) and the drill loop's pitch
+ * (Sounds.loopPitch). The drill loop has two takes, so a resumed crank is not always the same
+ * pass. The torch loop, the keypad's own tones and the bolt cut stay as they are.
  *
  * LOUDNESS LIVES IN THE FILES, NOT HERE. The encoder normalises each clip against vanilla clips
- * decoded from the FMOD banks (dial tick -38 LUFS, pick pin -36, dial contact and keypad key -32,
- * drill loop -33, keypad accept -28, bolt cut -27, keypad deny -26), so `volume` stays at its
- * default 1.0 as it does in every vanilla script.
+ * decoded from the FMOD banks (pick pin, pin gives and latch notch -34 LUFS, dial tick, latch
+ * gives and cell seats -29, probe tap -32, key turns and drill loop -33, drill start -32, dial
+ * contact and keypad key -26, keypad accept -28, bolt cut -27, keypad deny -26, steel groans
+ * -30), so `volume` stays at its default 1.0 as it
+ * does in every vanilla script. The raised vanilla cues are the exception.
  *
  * DISTANCES follow powergrid_sounds.txt: full level inside distanceMin, -6 dB per doubling out to
  * distanceMax, where FMOD holds the level, so every pair keeps max at ten times min (-20 dB). A
@@ -46,6 +54,43 @@ module Base
             distanceMin = 1,
             distanceMax = 10,
         }
+        clip
+        {
+            file = media/sound/LugliDMS_PickPin4.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+    }
+
+    /* The binding pin giving under the pick, before it sets: a lighter click of the same lock. */
+    sound LugliDMS_PinGives
+    {
+        category = Object,
+        maxInstancesPerEmitter = 3,
+        clip
+        {
+            file = media/sound/LugliDMS_PinGives1.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_PinGives2.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_PinGives3.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_PinGives4.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
     }
 
     sound LugliDMS_DialTick
@@ -70,6 +115,12 @@ module Base
             distanceMin = 1,
             distanceMax = 10,
         }
+        clip
+        {
+            file = media/sound/LugliDMS_DialTick4.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
     }
 
     sound LugliDMS_DialContact
@@ -88,6 +139,124 @@ module Base
             distanceMin = 1,
             distanceMax = 10,
         }
+        clip
+        {
+            file = media/sound/LugliDMS_DialContact3.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+    }
+
+    /* The key turning the plug: a sharper, heavier snap than a pin setting. */
+    sound LugliDMS_KeyTurns
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_KeyTurns1.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_KeyTurns2.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_KeyTurns3.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+    }
+
+    /* The jimmied latch reaching its next notch: a light lock click, under the latch's hit. */
+    sound LugliDMS_LatchNotch
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_LatchNotch1.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_LatchNotch2.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_LatchNotch3.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_LatchNotch4.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+    }
+
+    /* The jimmied latch's tongue shoved back a notch: a lock's heavier latch hit, not a dial. */
+    sound LugliDMS_LatchGives
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_LatchGives1.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_LatchGives2.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_LatchGives3.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+    }
+
+    /* The bypass probe's tip landing on a wire: a thin metal tick, no dial body under it. */
+    sound LugliDMS_ProbeTap
+    {
+        category = Object,
+        maxInstancesPerEmitter = 3,
+        clip
+        {
+            file = media/sound/LugliDMS_ProbeTap1.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_ProbeTap2.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_ProbeTap3.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_ProbeTap4.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
     }
 
     sound LugliDMS_KeypadKey
@@ -103,6 +272,43 @@ module Base
         clip
         {
             file = media/sound/LugliDMS_KeypadKey2.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_KeypadKey3.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_KeypadKey4.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+    }
+
+    /* A battery cell snapping into its seat on the keypad's panel: the keypad's own plastic catch. */
+    sound LugliDMS_CellSeats
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_CellSeats1.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_CellSeats2.ogg,
+            distanceMin = 1,
+            distanceMax = 10,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_CellSeats3.ogg,
             distanceMin = 1,
             distanceMax = 10,
         }
@@ -132,8 +338,9 @@ module Base
         }
     }
 
-    /* The drill runs for the whole session, so it loops; stopping the action stops it. Loud
-     * for all of it: full level across the room, held at -20 dB from thirty squares out. */
+    /* The drill runs while the crank turns, so it loops; resting or stopping stops it. Loud
+     * for all of it: full level across the room, held at -20 dB from thirty squares out. Two
+     * takes, one picked each time the crank starts. */
     sound LugliDMS_HandDrill
     {
         category = Object,
@@ -142,6 +349,37 @@ module Base
         clip
         {
             file = media/sound/LugliDMS_HandDrill.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_HandDrill2.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+    }
+
+    /* The crank catching as the drill starts, over the loop's first second. */
+    sound LugliDMS_DrillStart
+    {
+        category = Object,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/LugliDMS_DrillStart1.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_DrillStart2.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_DrillStart3.ogg,
             distanceMin = 3,
             distanceMax = 30,
         }
@@ -172,6 +410,18 @@ module Base
             distanceMin = 3,
             distanceMax = 30,
         }
+        clip
+        {
+            file = media/sound/LugliDMS_DrillEase2.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_DrillEase3.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
     }
 
     /* The torch shut off: stopping to let the seam cool, or cutting out when it was not. */
@@ -185,7 +435,308 @@ module Base
             distanceMin = 2,
             distanceMax = 20,
         }
+        clip
+        {
+            file = media/sound/LugliDMS_TorchOff2.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_TorchOff3.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
     }
+
+    /* The drill's bit meeting a hardplate layer: a hard metallic chatter over the crank. */
+    sound LugliDMS_DrillChatter
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_DrillChatter1.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_DrillChatter2.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_DrillChatter3.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_DrillChatter4.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+    }
+
+    /* The bit held steady on hardplate skates: a squeal of steel sliding on steel. */
+    sound LugliDMS_DrillSkid
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_DrillSkid1.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_DrillSkid2.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_DrillSkid3.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_DrillSkid4.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+    }
+
+    /* The flame moved onto dull steel skates: it pops. */
+    sound LugliDMS_TorchPop
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_TorchPop1.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_TorchPop2.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_TorchPop3.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_TorchPop4.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+    }
+
+    /* A nail drawn out of the lid squeals as it gives. */
+    sound LugliDMS_NailSqueal
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_NailSqueal1.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_NailSqueal2.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_NailSqueal3.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_NailSqueal4.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+    }
+
+    /* The steel under the flame turns white-hot: the moment to move the flame on. */
+
+    sound LugliDMS_TorchGlow
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_TorchGlow.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_TorchGlow2.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_TorchGlow3.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+    }
+
+    /* The drill bores a hardplate layer through: the press clunks. */
+    sound LugliDMS_DrillThrough
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_DrillThrough.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_DrillThrough2.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_DrillThrough3.ogg,
+            distanceMin = 3,
+            distanceMax = 30,
+        }
+    }
+
+    /* A stretch of the cut done: the flame blasts through the steel. */
+    sound LugliDMS_TorchThrough
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_TorchThrough.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_TorchThrough2.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_TorchThrough3.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+    }
+
+    /* The forced lid bent past its mark: its catch snaps. */
+    sound LugliDMS_LidGives
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_LidGives.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_LidGives2.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_LidGives3.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+    }
+
+    /* Steel bending under a heave: the forced lid, or a padlock's shackle levered stop to stop.
+     * The heave's own sound, so it no longer replays the metal hit the work's step plays. */
+    sound LugliDMS_SteelGroans
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_SteelGroans1.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_SteelGroans2.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_SteelGroans3.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_SteelGroans4.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+    }
+
+    /* The claw rocked all the way back: the board groans up off its nail. */
+    sound LugliDMS_BoardLifts
+    {
+        category = Object,
+        maxInstancesPerEmitter = 2,
+        clip
+        {
+            file = media/sound/LugliDMS_BoardLifts1.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_BoardLifts2.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_BoardLifts3.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+        clip
+        {
+            file = media/sound/LugliDMS_BoardLifts4.ogg,
+            distanceMin = 2,
+            distanceMax = 20,
+        }
+    }
+
 
     sound LugliDMS_BoltCut
     {
@@ -208,6 +759,81 @@ module Base
             file = media/sound/LugliDMS_BoltCut3.ogg,
             distanceMin = 2,
             distanceMax = 20,
+        }
+    }
+
+    /* A tripped keypad safe: its own beeper's wrong-code warble, over and over, instead of the
+     * house alarm. World, as vanilla's HouseAlarm is; it loops until the client stops it after
+     * ALARM_SECONDS. Loud across the building, held at -20 dB from sixty squares out. */
+    sound LugliDMS_SafeAlarm
+    {
+        category = World,
+        loop = true,
+        maxInstancesPerEmitter = 1,
+        clip
+        {
+            file = media/sound/LugliDMS_SafeAlarm.ogg,
+            distanceMin = 6,
+            distanceMax = 60,
+        }
+    }
+
+    /* RAISED VANILLA CUES. Vanilla's own block for each, with its event, played louder: as
+     * vanilla, they play 20 dB or more under the mod's clips and were lost in game (docs/31,
+     * "Sounds"). 42.22.2 hands instanceVolume x clip volume x the user's volume to FMOD's
+     * EventInstance.setVolume unclamped, and FMOD amplifies above 1, though not in proportion
+     * and not the same from one session to the next (the door unlock read -49 and -55 as made).
+     * Each volume was set from two runs in game to play about -30 to -37 LUFS momentary max,
+     * under the keypad's deny and accept. The click and the knob, fine mechanism played on the
+     * UI emitter, were then doubled (+6 dB as asked of FMOD, 2026-11-29), with the mod's own
+     * fine clips moved up 6 LU; not yet measured in game. */
+    sound LugliDMS_Click
+    {
+        category = Object,
+        clip
+        {
+            event = Object/Light/FlipSwitch,
+            volume = 16.0,
+        }
+    }
+
+    sound LugliDMS_Knob
+    {
+        category = Object,
+        clip
+        {
+            event = Object/Stove/TempToggle,
+            volume = 28.0,
+        }
+    }
+
+    sound LugliDMS_LockOpens
+    {
+        category = Object,
+        clip
+        {
+            event = Object/Door/Unlock,
+            volume = 10.0,
+        }
+    }
+
+    sound LugliDMS_LockHolds
+    {
+        category = Object,
+        clip
+        {
+            event = Object/MetalDoor/IsLocked,
+            volume = 1.6,
+        }
+    }
+
+    sound LugliDMS_SafeOpens
+    {
+        category = Object,
+        clip
+        {
+            event = Object/MetalDoor/Unlock,
+            volume = 14.0,
         }
     }
 }

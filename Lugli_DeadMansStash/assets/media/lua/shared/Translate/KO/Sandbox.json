@@ -27,7 +27,7 @@
     "Sandbox_LugliDMS_SafeLockoutHours": "금고 잠금 시간 (시간)",
     "Sandbox_LugliDMS_SafeLockoutHours_tooltip": "비밀번호를 너무 많이 틀린 뒤 키패드 금고가 모든 비밀번호를 거부하는 게임 내 시간. 다이얼 금고는 그 절반만 잠긴다. 0이어도 게임 내 1분보다 짧지 않다.",
     "Sandbox_LugliDMS_SafeAlarm": "금고 경보",
-    "Sandbox_LugliDMS_SafeAlarm_tooltip": "키패드 금고가 잠기거나 배선 따기에 실패하면 큰 경보가 울려 멀리 있는 좀비까지 끌어들인다.",
+    "Sandbox_LugliDMS_SafeAlarm_tooltip": "키패드 금고가 잠기거나 배선을 따다 불꽃이 튀면 큰 경보가 울려 멀리 있는 좀비까지 끌어들인다.",
     "Sandbox_LugliDMS_CluesPerSafe": "금고당 단서 수",
     "Sandbox_LugliDMS_CluesPerSafe_tooltip": "각 금고가 비밀번호 힌트를 적은 쪽지를 몇 장 남기는지. 같은 건물 안이나 근처 좀비가 가지고 있다. 쪽지 한 장만으로는 가능한 비밀번호가 여전히 많고, 두 장을 합치면 시도할 후보가 몇 개(3~10개)로 줄어든다. 어떤 쪽지 조합도 비밀번호 전체를 알려 주지는 않는다. 0: 쪽지 없음. 드릴, 토치, 다이얼 따기, 키패드 배선 따기로만 열 수 있다.",
     "Sandbox_LugliDMS_DebugLog": "디버그 로그",

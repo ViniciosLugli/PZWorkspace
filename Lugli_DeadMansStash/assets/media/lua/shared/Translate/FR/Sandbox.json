@@ -27,7 +27,7 @@
     "Sandbox_LugliDMS_SafeLockoutHours": "Blocage du coffre (heures)",
     "Sandbox_LugliDMS_SafeLockoutHours_tooltip": "Pendant combien d'heures de jeu un coffre-fort à clavier refuse tout code après trop d'erreurs. Un coffre-fort à molette se bloque moitié moins longtemps. Jamais moins d'une minute de jeu, même à 0.",
     "Sandbox_LugliDMS_SafeAlarm": "Alarme du coffre",
-    "Sandbox_LugliDMS_SafeAlarm_tooltip": "Un coffre-fort à clavier qui vous bloque, ou que vous ne parvenez pas à court-circuiter, déclenche une alarme bruyante qui attire les zombies de loin.",
+    "Sandbox_LugliDMS_SafeAlarm_tooltip": "Un coffre-fort à clavier qui vous bloque, ou dont un fil fait des étincelles quand vous le court-circuitez, déclenche une alarme bruyante qui attire les zombies de loin.",
     "Sandbox_LugliDMS_CluesPerSafe": "Indices par coffre",
     "Sandbox_LugliDMS_CluesPerSafe_tooltip": "Combien de notes avec un indice sur le code chaque coffre-fort laisse derrière lui, dans le même bâtiment ou sur un zombie proche. Une note seule laisse encore beaucoup de codes possibles, deux ensemble en laissent une poignée (de 3 à 10) à essayer, et aucun ensemble de notes ne donne le code complet. 0 : pas de notes, il reste donc la perceuse, le chalumeau, la molette à l'oreille ou le clavier à court-circuiter.",
     "Sandbox_LugliDMS_DebugLog": "Journal de débogage",

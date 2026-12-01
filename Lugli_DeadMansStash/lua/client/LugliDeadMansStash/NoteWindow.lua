@@ -5,7 +5,18 @@
     which reads any Literature as a book (ISInventoryPane:doContextualDblClick, ISReadABook), and
     the context menu's Read Note, which opens the writable journal (ISUIWriteJournal). Every other
     item keeps vanilla's double-click and menu. One window per note; asked again it comes to the
-    front. Like vanilla's Read Note it needs light and a survivor who can read.
+    front. Like vanilla's Read Note it needs light and a survivor who can read. It closes when the
+    survivor dies, walks out of reach of a note lying on the floor or in a container, or the note
+    is gone.
+
+    EVERY MINTED NAME IS SAID HERE. A key's or a note's name and page are its words (Core's
+    WORDS_TAG), which the authority cannot say for this player: each container the inventory
+    windows show has its items voiced as it is refreshed, before the pane reads their names, and
+    a note opened is voiced first, and an open window says it again when its words change. A
+    clue note with no words, minted by an earlier version, in any container a page shows or
+    opened where it lies, is asked of the authority (NET_WORDS), which words it only within the
+    survivor's reach; it is asked again after WORDS_REASK_MS when answered as out of reach, soon
+    when the ask got no answer, and never once the authority says it will not word it.
 ]]
 
 require "ISUI/ISPanelJoypad"
@@ -37,10 +48,6 @@ do
         return #s * 6
     end
 
-    local function padDrives(playerNum)
-        return JoypadState ~= nil and JoypadState.players[playerNum + 1] ~= nil
-    end
-
     local function isEsc(key)
         return Keyboard ~= nil and key == Keyboard.KEY_ESCAPE
     end
@@ -65,6 +72,49 @@ do
         local okIll, ill = pcall(function() return player:hasTrait(CharacterTrait.ILLITERATE) end)
         if okIll and ill == true then return M.T("ContextMenu_Illiterate", "Don't know how to read.") end
         return nil
+    end
+
+    --- Tiles from the centre of the square a note lies on, itself or in a bag on the floor, past
+    --- which its window closes. One carried, or in any other container, is at hand while it is
+    --- there: a car's trunk has the car's centre as its square, too far off to measure from.
+    M.NOTE_REACH = 3
+
+    --- The square a world item lies on, nil once it was taken off it: removeFromSquare keeps
+    --- the item's square, so the square is asked, as vanilla's ISGrabItemAction:isValid asks.
+    local function lyingOn(world)
+        local sq = world:getSquare()
+        if sq == nil or not sq:getWorldObjects():contains(world) then return nil end
+        return sq
+    end
+
+    --- Where the note is: "floor" and the square, lying there itself or in a bag on the floor;
+    --- "held" in any other container; "gone" once it is nowhere, taken off the floor or out of
+    --- every container (ItemContainer.DoRemoveItem clears its container).
+    local function notePlace(item)
+        local world = item:getWorldItem()
+        if world == nil then
+            local c = item:getContainer()
+            if c == nil then return "gone" end
+            local bag = c:getContainingItem()
+            world = bag ~= nil and bag:getWorldItem() or nil
+            if world == nil then return "held" end
+        end
+        local sq = lyingOn(world)
+        if sq == nil then return "gone" end
+        return "floor", sq
+    end
+
+    --- Can the survivor still read the note: held, or lying within M.NOTE_REACH on their floor.
+    --- A read that throws (an engine change) keeps the window: only a known absence closes it.
+    function M.noteAtHand(player, item)
+        local ok, near = pcall(function()
+            local place, sq = notePlace(item)
+            if place ~= "floor" then return place == "held" end
+            if math.floor(player:getZ()) ~= sq:getZ() then return false end
+            local dx, dy = player:getX() - (sq:getX() + 0.5), player:getY() - (sq:getY() + 0.5)
+            return dx * dx + dy * dy <= M.NOTE_REACH * M.NOTE_REACH
+        end)
+        return not ok or near == true
     end
 
     local function noteTitle(item)
@@ -152,6 +202,28 @@ do
         return o
     end
 
+    --- Say the note again as it reads now, laid out anew, when its name or page changed while
+    --- open: its words arrived, or this machine said them.
+    function LugliDMSNoteWindow:refresh()
+        local title, text = noteTitle(self.item), noteText(self.item)
+        if title == self.title and text == self.text then return false end
+        self.title, self.text = title, text
+        local w, h = self:layout()
+        self:setWidth(w)
+        self:setHeight(h)
+        local sw, sh = getCore():getScreenWidth(), getCore():getScreenHeight()
+        self:setX(math.max(0, math.min(self:getX(), sw - w)))
+        self:setY(math.max(0, math.min(self:getY(), sh - h)))
+        if self.body ~= nil then
+            self.body:setWidth(w)
+            self.body:setHeight(self.bodyH)
+            self.body:setScrollHeight(self.contentH)
+            self.body:setYScroll(0)
+        end
+        if self.closeBtn ~= nil then N.placeClose(self.closeBtn, w) end
+        return true
+    end
+
     function LugliDMSNoteWindow:createChildren()
         ISPanelJoypad.createChildren(self)
         self.body = LugliDMSNoteBody:new(self)
@@ -165,9 +237,7 @@ do
     function LugliDMSNoteWindow:close()
         self:setVisible(false)
         self:removeFromUIManager()
-        if padDrives(self.playerNum) then
-            pcall(setJoypadFocus, self.playerNum, nil)
-        end
+        N.padRelease(self.playerNum, self)
         if open[self.item] == self then open[self.item] = nil end
     end
 
@@ -198,7 +268,7 @@ do
         N.followView(self)
         local p = self.player
         local ok, dead = pcall(function() return p:isDead() end)
-        if ok and dead == true then
+        if (ok and dead == true) or not M.noteAtHand(p, self.item) then
             self:close()
             return
         end
@@ -233,11 +303,13 @@ do
     --- that is no clue note.
     function M.openNote(player, item)
         if not isClueNote(item) then return nil end
+        if not M.voice(item) then M.askNoteWords(player, item) end
         local num = playerNumOf(player)
         local cur = open[item]
         if cur ~= nil and cur:isVisible() then
+            cur:refresh()
             cur:bringToTop()
-            if padDrives(num) then pcall(setJoypadFocus, num, cur) end
+            N.padFocus(num, cur)
             return cur
         end
         local win = LugliDMSNoteWindow:new(player, item)
@@ -247,7 +319,7 @@ do
         win:setVisible(true)
         N.sound("UIActivateTab")
         open[item] = win
-        if padDrives(num) then pcall(setJoypadFocus, num, win) end
+        N.padFocus(num, win)
         return win
     end
 
@@ -255,6 +327,7 @@ do
     function M.readNote(player, item)
         local refusal = M.noteRefusal(player)
         if refusal ~= nil then
+            M.log(PART, "said: " .. tostring(refusal))
             pcall(function() HaloTextHelper.addBadText(player, refusal) end)
             return nil
         end
@@ -339,9 +412,179 @@ do
         end
     end
 
+    -- ---- the words in the shown containers ------------------------------------------------------
+
+    -- A note answered as out of reach is asked again after WORDS_REASK_MS; an ask with no answer
+    -- at all (the authority drops one sent within WORDS_RATE_MS of the last) after WORDS_RETRY_MS,
+    -- WORDS_RETRIES times before it waits as long as one out of reach. Asks go out no closer than
+    -- WORDS_SEND_GAP_MS, the authority's limit with a margin for the wire bunching them.
+    M.WORDS_REASK_MS = 10000
+    M.WORDS_RETRY_MS = 2500
+    M.WORDS_RETRIES = 3
+    M.WORDS_SEND_GAP_MS = M.WORDS_RATE_MS + 250
+
+    --- Each clue note without words seen here, by item id: { item, num = the local player asking,
+    --- at = when it may be asked again, sent = when its unanswered ask went, misses = asks with
+    --- no answer in a row, queued, never = the authority will not word it }.
+    local asks = {}
+    --- Ids waiting to be sent, oldest first.
+    local queue = {}
+    local lastSendAt = nil
+
+    local function now() return getTimestampMs ~= nil and getTimestampMs() or 0 end
+
+    --- Redraw `item`'s open window, if it has one.
+    local function refreshOpen(item)
+        local win = open[item]
+        if win ~= nil and win:isVisible() then win:refresh() end
+    end
+
+    --- Queue an ask for `item`, a clue note without words that local player `num` sees, unless it
+    --- is answered for good, on its way, or not due.
+    local function want(item, num)
+        local id = item:getID()
+        local e = asks[id]
+        if e == nil then
+            e = { at = 0, misses = 0 }
+            asks[id] = e
+        end
+        e.item, e.num = item, num
+        if e.never or e.sent ~= nil or e.queued or now() < e.at then return end
+        e.queued = true
+        queue[#queue + 1] = id
+    end
+
+    --- Send the queue's oldest asks of one local player, at most WORDS_ASK_MAX, once the gap since
+    --- the last send allows.
+    local function flush()
+        if #queue == 0 or M.send == nil then return end
+        local t = now()
+        if M.within(t, lastSendAt, M.WORDS_SEND_GAP_MS) then return end
+        local num, ids, rest = nil, {}, {}
+        for _, id in ipairs(queue) do
+            -- A note answered while it waited here (a late answer to the ask before) is dropped.
+            local e = asks[id]
+            if e ~= nil then
+                if num == nil then num = e.num end
+                if e.num == num and #ids < M.WORDS_ASK_MAX then ids[#ids + 1] = id else rest[#rest + 1] = id end
+            end
+        end
+        queue = rest
+        if #ids == 0 then return end
+        for _, id in ipairs(ids) do asks[id].queued = false end
+        -- A survivor gone since: their notes are asked again when a page shows them.
+        local player = getSpecificPlayer(num)
+        if player == nil then return end
+        -- Marked before the send: in single player the answer comes back inside it.
+        for _, id in ipairs(ids) do asks[id].sent = t end
+        lastSendAt = t
+        M.send(player, M.NET_WORDS, { ids = ids })
+    end
+
+    --- An ask that got no answer is sent again, a few times.
+    local function retry()
+        local t = now()
+        for _, e in pairs(asks) do
+            if e.sent ~= nil and t - e.sent >= M.WORDS_RETRY_MS then
+                e.sent = nil
+                e.misses = e.misses + 1
+                if e.misses >= M.WORDS_RETRIES then
+                    e.misses, e.at = 0, t + M.WORDS_REASK_MS
+                else
+                    want(e.item, e.num)
+                end
+            end
+        end
+        flush()
+    end
+
+    --- Voice the items of `container`; its clue notes without words are asked about for local
+    --- player `num`.
+    local function voiceContainer(container, num)
+        local items = container:getItems()
+        for i = 0, items:size() - 1 do
+            local item = items:get(i)
+            if M.voice(item) then
+                refreshOpen(item)
+            elseif num ~= nil and isClueNote(item) then
+                want(item, num)
+            end
+        end
+    end
+
+    --- Every container a page shows is the survivor's to ask about: the authority checks reach.
+    function M.onRefreshInventoryWindowContainers(page, state)
+        if state ~= "buttonsAdded" or type(page) ~= "table" or type(page.backpacks) ~= "table" then return end
+        local num = type(page.player) == "number" and page.player or nil
+        for _, button in ipairs(page.backpacks) do
+            if button.inventory ~= nil then voiceContainer(button.inventory, num) end
+        end
+        flush()
+    end
+
+    --- The note `id`, as asked about, else in a local survivor's inventory.
+    local function localNote(id)
+        local e = asks[id]
+        if e ~= nil and isClueNote(e.item) then return e.item end
+        for i = 0, getNumActivePlayers() - 1 do
+            local player = getSpecificPlayer(i)
+            local inv = player ~= nil and player:getInventory() or nil
+            local item = inv ~= nil and inv:getItemWithIDRecursiv(id) or nil
+            if isClueNote(item) then return item end
+        end
+        return nil
+    end
+
+    --- The authority's answer: words for notes in reach, kept on the note and said; the ids it
+    --- will not word, never asked again; the rest it read, asked again only after WORDS_REASK_MS.
+    function M.onNoteWords(args)
+        if type(args) ~= "table" then return end
+        local t = now()
+        if type(args.read) == "table" then
+            for _, id in ipairs(args.read) do
+                local e = asks[id]
+                if e ~= nil and e.sent ~= nil then e.sent, e.misses, e.at = nil, 0, t + M.WORDS_REASK_MS end
+            end
+        end
+        if type(args.none) == "table" then
+            for _, id in ipairs(args.none) do
+                local e = asks[id]
+                if e ~= nil then e.never = true end
+            end
+        end
+        local said = false
+        for _, entry in ipairs(type(args.notes) == "table" and args.notes or {}) do
+            local id = type(entry) == "table" and M.finite(entry.id) or nil
+            local item = id ~= nil and localNote(id) or nil
+            if item ~= nil then
+                -- In single player the authority already gave this very item its words.
+                local md = item:getModData()
+                if M.wordsOf(item) == nil then
+                    md[M.WORDS_TAG] = entry.words
+                    if M.wordsOf(item) == nil then md[M.WORDS_TAG] = nil end
+                end
+                if M.voice(item) then
+                    asks[id] = nil
+                    refreshOpen(item)
+                    said = true
+                end
+            end
+        end
+        if said and ISInventoryPage ~= nil and ISInventoryPage.dirtyUI ~= nil then ISInventoryPage.dirtyUI() end
+    end
+
+    --- A note opened where it lies, without its words, is asked about too.
+    function M.askNoteWords(player, item)
+        want(item, playerNumOf(player))
+        flush()
+    end
+
     M.addTeardown(PART, function()
         for _, win in pairs(open) do win:close() end
+        asks, queue, lastSendAt = {}, {}, nil
     end)
+    M.addTicker(PART, 0.5, retry)
+    M.addHandler(PART, "OnRefreshInventoryWindowContainers", M.onRefreshInventoryWindowContainers)
     if M.addHandler(PART, "OnFillInventoryObjectContextMenu", onFillInventoryObjectContextMenu) ~= nil then
         M.status(PART, true)
     end

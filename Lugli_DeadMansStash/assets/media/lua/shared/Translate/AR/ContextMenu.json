@@ -20,5 +20,13 @@
     "ContextMenu_LugliDMS_Route_torch": "Cortarla con el soplete",
     "ContextMenu_LugliDMS_Route_bypass": "Puentear el teclado",
     "ContextMenu_LugliDMS_Route_battery": "Darle corriente al teclado",
-    "ContextMenu_LugliDMS_ReadNote": "Leer nota"
+    "ContextMenu_LugliDMS_ReadNote": "Leer nota",
+    "ContextMenu_LugliDMS_Admin_place": "Admin: poner acá una caja escondida",
+    "ContextMenu_LugliDMS_Admin": "Admin",
+    "ContextMenu_LugliDMS_Admin_show": "Ver su botín",
+    "ContextMenu_LugliDMS_Admin_load": "Llenarla con la bolsa en la mano",
+    "ContextMenu_LugliDMS_Admin_clear": "Volver a su propio botín",
+    "ContextMenu_LugliDMS_Admin_key": "Dame su llave",
+    "ContextMenu_LugliDMS_Admin_code": "Decime su código",
+    "ContextMenu_LugliDMS_Admin_remove": "Sacar esta caja"
 }

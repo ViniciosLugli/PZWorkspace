@@ -27,7 +27,7 @@
     "Sandbox_LugliDMS_SafeLockoutHours": "保险箱锁定时长(小时)",
     "Sandbox_LugliDMS_SafeLockoutHours_tooltip": "电子密码保险箱在输错太多次后拒绝一切密码的游戏内小时数。转盘保险箱锁定时间减半。即使设为0,也不少于游戏内1分钟。",
     "Sandbox_LugliDMS_SafeAlarm": "保险箱警报",
-    "Sandbox_LugliDMS_SafeAlarm_tooltip": "电子密码保险箱一旦锁定,或短接失败,就会触发响亮的警报,把远处的丧尸都引过来。",
+    "Sandbox_LugliDMS_SafeAlarm_tooltip": "电子密码保险箱一旦锁定,或短接时线路冒出火花,就会触发响亮的警报,把远处的丧尸都引过来。",
     "Sandbox_LugliDMS_CluesPerSafe": "每个保险箱的线索数",
     "Sandbox_LugliDMS_CluesPerSafe_tooltip": "每个保险箱会留下多少张带有密码提示的纸条,放在同一栋建筑里或附近某个丧尸身上。单张纸条仍会留下很多种可能的密码,两张合起来只剩几个(3到10个)可以试,而任何纸条组合都不会给出完整密码。0:没有纸条,只能靠钻开、丙烷喷灯、破解转盘或短接键盘打开。",
     "Sandbox_LugliDMS_DebugLog": "调试日志",

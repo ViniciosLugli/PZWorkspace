@@ -1,0 +1,76 @@
+/* The keys and clue notes a dead man left. Icons are drawn by tools/dms-item-icons.py; the mod
+ * names each one it mints (Keys.lua), so DisplayName only shows before that. Models are vanilla's.
+ */
+module LugliDMS
+{
+	imports
+	{
+		Base
+	}
+
+	item KeyLockbox
+	{
+		DisplayCategory = Security,
+		ItemType = base:key,
+		DisplayName = Lockbox Key,
+		Icon = LugliDMS_KeyLockbox,
+		Weight = 0.05,
+		MetalValue = 5.0,
+		WorldStaticModel = Key,
+		Tags = base:fitswallet;base:hasmetal,
+	}
+
+	item KeyFootlocker
+	{
+		DisplayCategory = Security,
+		ItemType = base:key,
+		DisplayName = Footlocker Key,
+		Icon = LugliDMS_KeyFootlocker,
+		Weight = 0.05,
+		MetalValue = 5.0,
+		WorldStaticModel = Key2,
+		Tags = base:fitswallet;base:hasmetal,
+	}
+
+	item NoteCrumpled
+	{
+		DisplayCategory = Literature,
+		ItemType = base:literature,
+		DisplayName = Crumpled note,
+		Icon = LugliDMS_NoteCrumpled,
+		Weight = 0.1,
+		CanBeWrite = true,
+		PageToWrite = 1,
+		StaticModel = Note1,
+		WorldStaticModel = Note1,
+		ReadType = newspaper,
+	}
+
+	item NoteTorn
+	{
+		DisplayCategory = Literature,
+		ItemType = base:literature,
+		DisplayName = Torn page,
+		Icon = LugliDMS_NoteTorn,
+		Weight = 0.1,
+		CanBeWrite = true,
+		PageToWrite = 1,
+		StaticModel = SheetOfPaper,
+		WorldStaticModel = SheetOfPaper,
+		ReadType = newspaper,
+	}
+
+	item NotePad
+	{
+		DisplayCategory = Literature,
+		ItemType = base:literature,
+		DisplayName = Old notepad,
+		Icon = LugliDMS_NotePad,
+		Weight = 0.2,
+		CanBeWrite = true,
+		PageToWrite = 1,
+		StaticModel = Notepad,
+		WorldStaticModel = Notepad,
+		ReadType = newspaper,
+	}
+}

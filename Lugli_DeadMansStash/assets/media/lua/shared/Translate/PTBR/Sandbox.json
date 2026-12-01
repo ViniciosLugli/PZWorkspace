@@ -27,7 +27,7 @@
     "Sandbox_LugliDMS_SafeLockoutHours": "Bloqueio do cofre (horas)",
     "Sandbox_LugliDMS_SafeLockoutHours_tooltip": "Por quantas horas de jogo um cofre digital recusa qualquer código depois de erros demais. Um cofre de segredo bloqueia pela metade do tempo. Nunca menos de um minuto de jogo, mesmo em 0.",
     "Sandbox_LugliDMS_SafeAlarm": "Alarme do cofre",
-    "Sandbox_LugliDMS_SafeAlarm_tooltip": "Um cofre digital que bloqueia você, ou em que a ligação direta falha, dispara um alarme alto que atrai zumbis de longe.",
+    "Sandbox_LugliDMS_SafeAlarm_tooltip": "Um cofre digital que bloqueia você, ou cujo fio solta faísca na ligação direta, dispara um alarme alto que atrai zumbis de longe.",
     "Sandbox_LugliDMS_CluesPerSafe": "Pistas por cofre",
     "Sandbox_LugliDMS_CluesPerSafe_tooltip": "Quantos bilhetes com uma dica do código cada cofre deixa, no mesmo prédio ou com um zumbi por perto. Um bilhete sozinho ainda deixa muitos códigos possíveis, dois juntos deixam poucos (de 3 a 10) para testar, e nenhum conjunto de bilhetes revela o código inteiro. 0: sem bilhetes, então furar, usar o maçarico, sentir o segredo ou fazer ligação direta no teclado são os jeitos de abrir.",
     "Sandbox_LugliDMS_DebugLog": "Log de depuração",

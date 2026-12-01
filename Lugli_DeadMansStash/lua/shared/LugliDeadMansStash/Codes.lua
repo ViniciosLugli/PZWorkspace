@@ -8,7 +8,7 @@
     key is one of a kind's templates, a plain sentence in the dead man's own voice ("The first
     number is 4, and the third number is odd."), so a note reads in the player's language and
     codeCandidates() re-reads it from its kind without parsing a sentence. Positions are 1..4, left
-    to right, and stay numbers in the data; only clueArgs() turns them into ordinal words
+    to right, and stay numbers in the data; only clueWords() turns them into ordinal words
     (IGUI_LugliDMS_Clue_Pos_<n>: first, second, third, last) for the template. No kind is a sum
     or any other arithmetic: each says what a number is, is not, or how two compare.
 
@@ -28,7 +28,8 @@
 
     A NOTE IS TAGGED WITH ITS SAFE. Keys mints each note with modData[NOTE_TAG] = the gate id (not
     a secret: the gate id is the safe's square). noteGateOf and carriedNotes read that tag on any
-    side, so the client finds the notes a survivor carries for the safe in front of them.
+    side, so the client finds the notes a survivor carries for the safe in front of them. Its name
+    and page are its words (Core's WORDS_TAG), said in the reader's own language.
 ]]
 
 require "LugliDeadMansStash/Core"
@@ -151,9 +152,10 @@ do
         return test.fn
     end
 
-    --- The args a clue's template is filled with: its numbers, each position as its ordinal word
-    --- (IGUI_LugliDMS_Clue_Pos_<n>). A new list; the clue's own args stay numbers.
-    function M.clueArgs(clue)
+    --- The args a clue's template is filled with: its numbers, each position as the key of its
+    --- ordinal word (IGUI_LugliDMS_Clue_Pos_<n>), for Core's words to say in each machine's own
+    --- language. A new list; the clue's own args stay numbers.
+    function M.clueWords(clue)
         local out = {}
         if type(clue) ~= "table" or type(clue.args) ~= "table" then return out end
         for i = 1, #clue.args do out[i] = clue.args[i] end
@@ -162,7 +164,7 @@ do
         if test == nil then return out end
         for i = 1, #test.pos do
             local p = out[test.pos[i]]
-            if type(p) == "number" then out[test.pos[i]] = M.T(M.CLUE_POS_PREFIX .. p, tostring(p)) end
+            if type(p) == "number" then out[test.pos[i]] = M.CLUE_POS_PREFIX .. p end
         end
         return out
     end
@@ -408,6 +410,7 @@ do
                 local item = items:get(i)
                 local gate = M.noteGateOf(item)
                 if gate ~= nil and (want == nil or gate == want) then
+                    M.voice(item)
                     out[#out + 1] = { item = item, text = item:seePage(1) or "" }
                 end
                 if intoBags and instanceof(item, "InventoryContainer") then bags[#bags + 1] = item:getInventory() end

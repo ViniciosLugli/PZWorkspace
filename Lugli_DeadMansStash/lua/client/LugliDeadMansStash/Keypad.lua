@@ -13,7 +13,7 @@
 
     It never knows the code. Submitting hands the four digits to the caller's onSubmit and does
     nothing else; the authority's verdict comes back through M.keypadResult. It closes when the
-    survivor walks off or dies.
+    survivor walks off, dies or is attacked.
 ]]
 
 require "ISUI/ISPanelJoypad"
@@ -46,6 +46,14 @@ do
     M.DIAL_FRAMES = 40
     --- How long the line on top says why a turn left before the first right did nothing.
     M.DIAL_REFUSED_MS = 1500
+    --- The least time between two turns from a key, a held key's repeat, the d-pad, the wheel or a
+    --- turn button: a mashed key steps the dial at most this often, each number seen and heard. A
+    --- drag follows the hand and is not held to it, and ticks at most once a frame.
+    M.DIAL_INPUT_GAP_MS = 150
+    --- A held Backspace repeats as a keyboard does: after KEY_REPEAT_DELAY_MS, then every
+    --- KEY_REPEAT_MS. The engine calls onKeyRepeat on every frame a key is held, with no delay of
+    --- its own (GameKeyboard), so one tap would otherwise erase the whole code.
+    M.KEY_REPEAT_DELAY_MS, M.KEY_REPEAT_MS = 400, 80
 
     --- The dial's two ways: right is clockwise, which brings the lower numbers to the mark.
     local RIGHT, LEFT = 1, -1
@@ -76,7 +84,9 @@ do
         KEY_NUMPAD5 = 5, KEY_NUMPAD6 = 6, KEY_NUMPAD7 = 7, KEY_NUMPAD8 = 8, KEY_NUMPAD9 = 9,
     }
     local BOTH_KEYS = { "KEY_ESCAPE", "KEY_RETURN", "KEY_NUMPADENTER", "KEY_BACK" }
-    local DIAL_KEYS = { "KEY_LEFT", "KEY_RIGHT", "KEY_A", "KEY_D" }
+    --- The dial's turning keys. Not A and D: they walk the survivor, who then turned the dial and
+    --- walked at once (user report 2026-11-30); walking out of reach closes the window instead.
+    local DIAL_KEYS = { "KEY_LEFT", "KEY_RIGHT" }
 
     LugliDMSKeypadWindow = ISPanelJoypad:derive("LugliDMSKeypadWindow")
     local W = LugliDMSKeypadWindow
@@ -243,10 +253,15 @@ do
     end
 
     --- The clue texts carried about this safe, as Codes.lua lists them (InspectWindow.lua reads it).
+    --- Illiterate or in the dark, they stay as unread as in their own window (NoteWindow.lua's
+    --- M.noteRefusal, which loads after this file): only why is said.
     function W:readNotes()
         local out = {}
-        for _, n in ipairs(M.notesAbout(self.player, self.obj)) do
-            if type(n) == "table" and type(n.text) == "string" and n.text ~= "" then out[#out + 1] = n.text end
+        self.notesRefused = type(M.noteRefusal) == "function" and M.noteRefusal(self.player) or nil
+        if self.notesRefused == nil then
+            for _, n in ipairs(M.notesAbout(self.player, self.obj)) do
+                if type(n) == "table" and type(n.text) == "string" and n.text ~= "" then out[#out + 1] = n.text end
+            end
         end
         self.notes = out
     end
@@ -319,12 +334,13 @@ do
     --- turn left before it is refused, and the line on top says why. Each change of direction
     --- after that sets the number at the mark, the fourth too, which leaves the dial where it is:
     --- a survivor turning back to lock in the last number, as every other one is, must not lose
-    --- the three before it.
-    function W:turnDial(way)
-        if not self:isDial() or self.openedAt ~= nil or self:dialFull() then return end
+    --- the three before it. Locked out or opening, it does not turn. True when it turned; `quiet`
+    --- leaves the tick to the caller.
+    function W:turnDial(way, quiet)
+        if not self:isDial() or not self:live() or self:dialFull() then return false end
         if self.dir == nil and way ~= RIGHT then
             self.refusedAt = nowMs()
-            return
+            return false
         end
         self.refusedAt = nil
         if self.dir == nil then
@@ -332,16 +348,22 @@ do
         elseif way ~= self.dir then
             self.set[#self.set + 1] = self.pos
             self.dir = way
-            if self:dialFull() then
-                self:sound("tick")
-                self:edited()
-                return
-            end
         end
-        self.pos = wrap10(self.pos - way)
-        self.frameTarget = self.frameTarget - 4 * way
-        self:sound("tick")
+        if not self:dialFull() then
+            self.pos = wrap10(self.pos - way)
+            self.frameTarget = self.frameTarget - 4 * way
+        end
+        if not quiet then self:sound("tick") end
         self:edited()
+        return true
+    end
+
+    --- One turn from a discrete input, dropped inside DIAL_INPUT_GAP_MS of the last one taken.
+    function W:stepDial(way)
+        local now = nowMs()
+        if M.within(now, self.stepAt, M.DIAL_INPUT_GAP_MS) then return end
+        self.stepAt = now
+        self:turnDial(way)
     end
 
     --- The way the next number is set: right for the first and third, left for the second and
@@ -375,7 +397,7 @@ do
     end
 
     function W:resetDial()
-        if not self:isDial() or self.openedAt ~= nil then return end
+        if not self:isDial() or not self:live() then return end
         self.set, self.dir, self.refusedAt = {}, nil, nil
         self:edited()
     end
@@ -398,7 +420,8 @@ do
     end
 
     --- The pointer at x, y while dragging: every tenth of a turn round the centre is a step, the
-    --- way it went. Close to the centre the angle means nothing and is skipped.
+    --- way it went, and a fast hand takes several in one move. Close to the centre the angle means
+    --- nothing and is skipped. One tick a frame however many steps: five at once were a buzz.
     function W:dragTo(x, y)
         local d = self.dial
         local dx, dy = x - d.cx, y - d.cy
@@ -410,13 +433,18 @@ do
         self.dragAngle = a
         self.dragAcc = self.dragAcc + delta
         local step = 2 * math.pi / 10
+        local turned = false
         while self.dragAcc >= step do
             self.dragAcc = self.dragAcc - step
-            self:turnDial(RIGHT)
+            turned = self:turnDial(RIGHT, true) or turned
         end
         while self.dragAcc <= -step do
             self.dragAcc = self.dragAcc + step
-            self:turnDial(LEFT)
+            turned = self:turnDial(LEFT, true) or turned
+        end
+        if turned and not self.dragTicked then
+            self.dragTicked = true
+            self:sound("tick")
         end
     end
 
@@ -540,20 +568,22 @@ do
                 return { { pad = "DPad", key = "D-pad", label = word("Turn", "Turn") },
                          { pad = "AButton", key = "A", label = word("Try", "Try") },
                          { pad = "XButton", key = "X", label = word("Reset", "Reset") },
-                         { pad = "BButton", key = "B", label = word("Close", "Close") } }
+                         { pad = "BButton", key = "B", label = word("Close", "Close"), keep = true } }
             end
             return { { pad = "DPad", key = "D-pad", label = word("Move", "Move") },
                      { pad = "AButton", key = "A", label = word("Press", "Press") },
                      { pad = "YButton", key = "Y", label = word("Try", "Try") },
-                     { pad = "BButton", key = "B", label = word("Close", "Close") } }
+                     { pad = "BButton", key = "B", label = word("Close", "Close"), keep = true } }
         end
         if self:isDial() then
-            return { { key = "A / D", label = word("Turn", "Turn") }, { key = cap("Enter", "Enter"), label = word("Try", "Try") },
+            return { { key = M.T("Tooltip_LugliDMS_Game_Hint_Arrows", "Arrows"), label = word("Turn", "Turn") },
+                     { key = cap("Enter", "Enter"), label = word("Try", "Try") },
                      { key = cap("Backspace", "Backspace"), label = word("Reset", "Reset") },
-                     { mouse = "Mouse_Drag", label = word("Turn", "Turn") } }
+                     { mouse = "Mouse_Drag", label = word("Turn", "Turn") },
+                     { key = cap("Esc", "Esc"), label = word("Close", "Close"), keep = true } }
         end
         return { { key = "0-9", label = word("Type", "Type") }, { key = cap("Backspace", "Backspace"), label = word("Erase", "Erase") },
-                 { key = cap("Enter", "Enter"), label = word("Try", "Try") }, { key = cap("Esc", "Esc"), label = word("Close", "Close") } }
+                 { key = cap("Enter", "Enter"), label = word("Try", "Try") }, { key = cap("Esc", "Esc"), label = word("Close", "Close"), keep = true } }
     end
 
     local function texts(self)
@@ -646,7 +676,7 @@ do
         lines(t.notes, N.text)
         y = y + m.nudge
         if #self.notes == 0 then
-            lines(t.noNotes, N.textFaint)
+            lines(self.notesRefused or t.noNotes, N.textFaint)
         end
         local shown = 0
         for i = 1, math.min(#self.notes, M.KEYPAD_NOTES_SHOWN) do
@@ -877,10 +907,11 @@ do
         local pad = padDrives(self.playerNum)
         local can = self:canSubmit()
         if self:isDial() then
-            local turns = self.openedAt == nil and not self:dialFull()
+            local live = self:live()
+            local turns = live and not self:dialFull()
             self.leftBtn:setEnable(turns and self.dir ~= nil)
             self.rightBtn:setEnable(turns)
-            self.resetBtn:setEnable(self.openedAt == nil)
+            self.resetBtn:setEnable(live)
             local s = self:submitLabel()
             if self.submitBtn.label ~= s then label(self.submitBtn, s, self.submitRect, self.m) end
             self.submitBtn:setEnable(can)
@@ -1022,7 +1053,7 @@ do
     end
 
     function W:onTurnButton(b)
-        self:turnDial(b.way)
+        self:stepDial(b.way)
     end
 
     function W:onResetButton()
@@ -1036,47 +1067,64 @@ do
     function W:close()
         self:setVisible(false)
         self:removeFromUIManager()
-        if padDrives(self.playerNum) then
-            pcall(setJoypadFocus, self.playerNum, nil)
-        end
+        N.padRelease(self.playerNum, self)
         if open[self.playerNum] == self then open[self.playerNum] = nil end
     end
 
     -- ---- input --------------------------------------------------------------------------------
 
     --- Asked by the UI manager for each key this window is handed: true keeps a digit off the
-    --- hotbar, Esc from opening the pause menu under it, and the dial's turning keys from walking
-    --- the survivor.
+    --- hotbar, Esc from opening the pause menu under it, and the dial's arrows from the game.
     function W:isKeyConsumed(key)
         if keyDigit(key) ~= nil or anyKey(key, BOTH_KEYS) then return true end
         return self:isDial() and anyKey(key, DIAL_KEYS)
     end
 
-    function W:onKeyPress(key)
-        if not self:isVisible() then return end
+    --- What a key does, pressed or repeated.
+    function W:keyDo(key)
         local d = keyDigit(key)
         if isKey(key, "KEY_RETURN") or isKey(key, "KEY_NUMPADENTER") then
             self:submit()
         elseif isKey(key, "KEY_BACK") then
             self:erase()
         elseif self:isDial() then
-            if isKey(key, "KEY_LEFT") or isKey(key, "KEY_A") then
-                self:turnDial(LEFT)
-            elseif isKey(key, "KEY_RIGHT") or isKey(key, "KEY_D") then
-                self:turnDial(RIGHT)
+            if isKey(key, "KEY_LEFT") then
+                self:stepDial(LEFT)
+            elseif isKey(key, "KEY_RIGHT") then
+                self:stepDial(RIGHT)
             end
         elseif d ~= nil then
             self:typeDigit(d)
         end
     end
 
-    --- A held turning key or Backspace repeats; a held digit or Enter does not.
+    function W:onKeyPress(key)
+        if not self:isVisible() then return end
+        self.heldKey, self.repeatAt = key, nowMs() + M.KEY_REPEAT_DELAY_MS
+        self:keyDo(key)
+    end
+
+    --- Called on every frame a key is held. Backspace repeats after its delay, at its rate; a
+    --- turning key at the dial's own gap; a digit or Enter never. A repeat whose press this window
+    --- did not see starts the delay.
     function W:onKeyRepeat(key)
-        if keyDigit(key) ~= nil or isKey(key, "KEY_RETURN") or isKey(key, "KEY_NUMPADENTER") then return end
-        self:onKeyPress(key)
+        if not self:isVisible() then return end
+        if isKey(key, "KEY_BACK") then
+            local now = nowMs()
+            if self.heldKey ~= key or self.repeatAt == nil then
+                self.heldKey, self.repeatAt = key, now + M.KEY_REPEAT_DELAY_MS
+                return
+            end
+            if now < self.repeatAt then return end
+            self.repeatAt = now + M.KEY_REPEAT_MS
+            self:erase()
+        elseif self:isDial() and anyKey(key, DIAL_KEYS) then
+            self:keyDo(key)
+        end
     end
 
     function W:onKeyRelease(key)
+        if key == self.heldKey then self.heldKey, self.repeatAt = nil, nil end
         if isKey(key, "KEY_ESCAPE") and self:isVisible() then self:close() end
     end
 
@@ -1100,11 +1148,11 @@ do
     end
 
     function W:onJoypadDirLeft()
-        if self:isDial() then self:turnDial(LEFT) else self:moveFocus(-1, 0) end
+        if self:isDial() then self:stepDial(LEFT) else self:moveFocus(-1, 0) end
     end
 
     function W:onJoypadDirRight()
-        if self:isDial() then self:turnDial(RIGHT) else self:moveFocus(1, 0) end
+        if self:isDial() then self:stepDial(RIGHT) else self:moveFocus(1, 0) end
     end
 
     function W:onJoypadDirUp()
@@ -1166,7 +1214,7 @@ do
     --- The wheel turns the dial, up to the left (the numbers at the mark count up). Kept from the
     --- map on both faces, which would zoom under the window.
     function W:onMouseWheel(del)
-        if self:isDial() then self:turnDial(del < 0 and LEFT or RIGHT) end
+        if self:isDial() then self:stepDial(del < 0 and LEFT or RIGHT) end
         return true
     end
 
@@ -1273,9 +1321,12 @@ do
 
     function W:prerender()
         N.followView(self)
+        self.dragTicked = false
         local p = self.player
         local ok, dead = pcall(function() return p:isDead() end)
-        if (ok and dead == true) or not M.inspectInReach(p, self.obj) then
+        -- Under attack it gives way: WorkPanel.lua's workDanger, read now, as that file loads after this one.
+        if (ok and dead == true) or not M.inspectInReach(p, self.obj, M.REACH)
+            or (type(M.workDanger) == "function" and M.workDanger(p)) then
             self:close()
             return
         end
@@ -1344,7 +1395,7 @@ do
             cur.onSubmit, cur.viewOf = onSubmit, viewOf
             cur:setView(view)
             cur:bringToTop()
-            if padDrives(num) then pcall(setJoypadFocus, num, cur) end
+            N.padFocus(num, cur)
             return cur
         end
         if cur ~= nil then cur:close() end
@@ -1355,7 +1406,7 @@ do
         win:setVisible(true)
         N.sound("UIActivateTab")
         open[num] = win
-        if padDrives(num) then pcall(setJoypadFocus, num, win) end
+        N.padFocus(num, win)
         return win
     end
 

@@ -20,5 +20,13 @@
     "ContextMenu_LugliDMS_Route_torch": "切开",
     "ContextMenu_LugliDMS_Route_bypass": "短接键盘线路",
     "ContextMenu_LugliDMS_Route_battery": "给键盘供电",
-    "ContextMenu_LugliDMS_ReadNote": "阅读纸条"
+    "ContextMenu_LugliDMS_ReadNote": "阅读纸条",
+    "ContextMenu_LugliDMS_Admin_place": "管理员：在这里放一个藏物箱",
+    "ContextMenu_LugliDMS_Admin": "管理员",
+    "ContextMenu_LugliDMS_Admin_show": "查看它的战利品",
+    "ContextMenu_LugliDMS_Admin_load": "用手中的包装填",
+    "ContextMenu_LugliDMS_Admin_clear": "恢复它自己的战利品",
+    "ContextMenu_LugliDMS_Admin_key": "给我它的钥匙",
+    "ContextMenu_LugliDMS_Admin_code": "告诉我它的密码",
+    "ContextMenu_LugliDMS_Admin_remove": "移除这个箱子"
 }

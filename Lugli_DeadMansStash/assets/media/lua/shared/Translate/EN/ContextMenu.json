@@ -20,5 +20,13 @@
     "ContextMenu_LugliDMS_Route_torch": "Cut it open",
     "ContextMenu_LugliDMS_Route_bypass": "Hotwire the keypad",
     "ContextMenu_LugliDMS_Route_battery": "Power the keypad",
-    "ContextMenu_LugliDMS_ReadNote": "Read note"
+    "ContextMenu_LugliDMS_ReadNote": "Read note",
+    "ContextMenu_LugliDMS_Admin_place": "Admin: set a stash box here",
+    "ContextMenu_LugliDMS_Admin": "Admin",
+    "ContextMenu_LugliDMS_Admin_show": "Show its loot",
+    "ContextMenu_LugliDMS_Admin_load": "Fill from the bag in hand",
+    "ContextMenu_LugliDMS_Admin_clear": "Back to its own loot",
+    "ContextMenu_LugliDMS_Admin_key": "Give me its key",
+    "ContextMenu_LugliDMS_Admin_code": "Tell me its code",
+    "ContextMenu_LugliDMS_Admin_remove": "Remove this box"
 }

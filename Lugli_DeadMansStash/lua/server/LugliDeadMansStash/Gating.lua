@@ -36,7 +36,8 @@ do
     -- Progress kept by an interrupted route never reaches the end: finishing is a submit.
     M.PROGRESS_CAP = 0.95
     -- 2: every gate record carries state, progress and by (1 kept them on the object alone).
-    M.STORE_VERSION = 2
+    -- 3: a building drawn empty keeps no stash record (2 kept { none = chances } for each).
+    M.STORE_VERSION = 3
 
     local store = nil
 
@@ -67,10 +68,17 @@ do
         if t.v == nil then t.v = M.STORE_VERSION end
         if type(t.gates) ~= "table" then t.gates = {} end
         if type(t.stashes) ~= "table" then t.stashes = {} end
-        if t.v < M.STORE_VERSION then
+        if t.v < 2 then
             for _, rec in pairs(t.gates) do migrate(rec) end
-            t.v = M.STORE_VERSION
         end
+        if t.v < 3 then
+            local empty = {}
+            for key, rec in pairs(t.stashes) do
+                if type(rec) == "table" and rec.none ~= nil then empty[#empty + 1] = key end
+            end
+            for k = 1, #empty do t.stashes[empty[k]] = nil end
+        end
+        t.v = math.max(t.v, M.STORE_VERSION)
         if t.salt == nil then t.salt = tostring(ZombRand(1, 1000000000)) end
         store = t
         -- A box from before the numbers (2026-11-19) takes one at this load.
@@ -84,39 +92,96 @@ do
     --- tell which opens which (user review 2026-11-19), and never a sequence: a draw on the gate
     --- and the world's salt, so the numbers say nothing about how many boxes a world hides or in
     --- what order they were sealed. Probed forward on a collision, so no two boxes share one, and
-    --- stored on the record, so a reload never changes it. M.NO_FIRST..M.NO_FIRST+M.NO_SPAN is a
-    --- four-digit range, wide enough that a world never wraps.
+    --- stored on the record, so a reload never changes it. The map holds each number's gate id
+    --- (true in a world numbered before that): a number a retired gate's key or note still carries
+    --- stays its gate's (M.retireGate), drawn again only by a box on that gate's square. M.NO_FIRST..M.NO_FIRST+M.NO_SPAN is the four-digit range; a world holding
+    --- that many boxes at once numbers the next one past it, the lowest free number there.
     M.NO_FIRST = 1000
     M.NO_SPAN = 9000
 
-    function M.numberGate(rec, gateId)
-        if rec.no ~= nil then return rec.no end
+    -- How many numbers of the four-digit range are taken, counted once for the store's map of
+    -- them (countedFor): a full range is known without probing it.
+    local inRange, countedFor = 0, nil
+
+    local function isInRange(n) return n >= M.NO_FIRST and n < M.NO_FIRST + M.NO_SPAN end
+
+    local function numbers()
         local s = M.store()
         if type(s.nos) ~= "table" then
             -- A world numbered before this map keeps its numbers, and a new draw avoids them.
             s.nos = {}
-            for _, other in pairs(s.gates) do
-                if type(other) == "table" and other.no ~= nil then
-                    s.nos[tostring(math.floor(other.no))] = true
+            for gid, other in pairs(s.gates) do
+                if type(other) == "table" and M.finite(other.no) ~= nil then
+                    s.nos[tostring(math.floor(other.no))] = gid
                 end
             end
         end
-        local offset = M.hash("box|" .. tostring(gateId) .. "|" .. tostring(s.salt)) % M.NO_SPAN
-        local n = nil
-        -- Bounded: a world that ever filled the range leaves the box unnumbered rather than
-        -- spinning here, and it is numbered on the next load instead.
-        for _ = 1, M.NO_SPAN do
-            n = M.NO_FIRST + offset
-            if s.nos[tostring(n)] == nil then break end
-            n = nil
-            offset = (offset + 1) % M.NO_SPAN
+        if countedFor ~= s.nos then
+            countedFor, inRange = s.nos, 0
+            for key in pairs(s.nos) do
+                local n = tonumber(key)
+                if n ~= nil and isInRange(n) then inRange = inRange + 1 end
+            end
         end
-        if n == nil then return nil end
-        s.nos[tostring(n)] = true
+        return s.nos
+    end
+
+    function M.numberGate(rec, gateId)
+        if rec.no ~= nil then return rec.no end
+        local nos = numbers()
+        local n = nil
+        if inRange < M.NO_SPAN then
+            local offset = M.hash("box|" .. tostring(gateId) .. "|" .. tostring(M.store().salt)) % M.NO_SPAN
+            for _ = 1, M.NO_SPAN do
+                local owner = nos[tostring(M.NO_FIRST + offset)]
+                if owner == nil or owner == gateId then
+                    n = M.NO_FIRST + offset
+                    if owner == nil then inRange = inRange + 1 end
+                    break
+                end
+                offset = (offset + 1) % M.NO_SPAN
+            end
+            if n == nil then inRange = M.NO_SPAN end
+        end
+        if n == nil then
+            n = M.NO_FIRST + M.NO_SPAN
+            while nos[tostring(n)] ~= nil and nos[tostring(n)] ~= gateId do n = n + 1 end
+        end
+        nos[tostring(n)] = gateId or true
         rec.no = n
         return n
     end
-    M.addTeardown(PART, function() store = nil end)
+
+    --- A gate's record leaves the store for good: its box left the world. Its number is free for
+    --- another box unless a key or a note carries it (an old "#1234" must never name a new box);
+    --- its key id never is (Keys.assignKeyId), since a key cut for it may still exist. What its
+    --- building still owes for it leaves the queue (Keys.dropQueued). Returns the record.
+    function M.retireGate(gateId)
+        local s = M.store()
+        local rec = s.gates[gateId]
+        if rec == nil then return nil end
+        s.gates[gateId] = nil
+        local no = type(rec) == "table" and M.finite(rec.no) or nil
+        local carried = type(rec) == "table" and rec.keyGiven == true
+        if type(rec) == "table" and type(rec.notesGiven) == "table" then
+            for _ in pairs(rec.notesGiven) do carried = true end
+        end
+        if no ~= nil and carried then
+            -- A world numbered before owners were kept holds true here: the number is named its gate's.
+            numbers()[tostring(math.floor(no))] = gateId
+        elseif no ~= nil then
+            local nos = numbers()
+            local key = tostring(math.floor(no))
+            if nos[key] ~= nil then
+                nos[key] = nil
+                if isInRange(math.floor(no)) then inRange = inRange - 1 end
+            end
+        end
+        -- Keys.lua requires this file, so its dropQueued is reached at run time.
+        if M.dropQueued ~= nil then M.dropQueued(gateId) end
+        return rec
+    end
+    M.addTeardown(PART, function() store, inRange, countedFor = nil, 0, nil end)
 
     function M.gateId(x, y, z, i)
         return tostring(x) .. "," .. tostring(y) .. "," .. tostring(z) .. "," .. tostring(i)
@@ -146,21 +211,110 @@ do
         end
     end
 
+    --- A stash box shows its lid off once open. setSprite plus transmitUpdatedSpriteToClients is
+    --- the engine's own sprite-change path (docs/28); anything not one of our sealed boxes stays.
+    function M.showOpened(obj)
+        local want = M.openedSpriteOf(M.liveSpriteName(obj))
+        if want == nil or getSprite == nil then return false end
+        local sprite = getSprite(want)
+        if sprite == nil then return false end
+        obj:setSprite(sprite)
+        if M.isMultiplayer() then obj:transmitUpdatedSpriteToClients() end
+        return true
+    end
+
+    -- Gates whose opening is under way (M.whileOpening): recorded opened, lid still on.
+    local opening = {}
+    M.addTeardown(PART, function() opening = {} end)
+
+    --- Run `fn` under pcall while gate `gateId` is being opened: its record reads opened before
+    --- its lid comes off, and gateOf leaves that alone. Returns pcall's results.
+    function M.whileOpening(gateId, fn)
+        opening[gateId] = true
+        local ok, res = pcall(fn)
+        opening[gateId] = nil
+        return ok, res
+    end
+
     --- The store record that makes container `i` of `obj` a gate, and that container, or nil:
     --- a record at the object's square and index, on a box tile of the record's kind, sealed or
-    --- opened.
+    --- opened. THE TILE WINS over a sealed record: a store saved before the box was opened and a
+    --- chunk saved after leave a sealed record on an opened box, which would pay out again, so
+    --- the record is opened to match. THE RECORD WINS over a sealed tile: a store saved after the
+    --- open and a chunk saved before it leave an opened record on a sealed, empty box, which no
+    --- route opens; it pays nothing again (the payout may have reached a survivor's saved
+    --- inventory), so its lid comes off. Never while a box is being opened (M.whileOpening): its
+    --- record is opened before its lid comes off, and its payout's fill asks here.
     function M.gateOf(obj, i)
         if obj == nil or i == nil then return nil end
         local square = obj:getSquare()
         if square == nil then return nil end
         local rec = M.store().gates[M.gateId(square:getX(), square:getY(), square:getZ(), i)]
         -- The sprite it shows now, never getSpriteName: setSprite leaves that name stale.
-        local kind = M.kindOfSprite(M.liveSpriteName(obj))
+        local kind, opened = M.kindOfSprite(M.liveSpriteName(obj))
         if type(rec) ~= "table" or kind ~= rec.kind then return nil end
         local container = obj:getContainerByIndex(i)
         if container == nil then return nil end
+        local gid = M.gateId(square:getX(), square:getY(), square:getZ(), i)
+        if opened and rec.state == "sealed" then
+            rec.state = "opened"
+            rec.progress = {}
+            M.debug(PART, "a sealed record on an opened " .. kind .. " at " .. gid .. ": opened to match")
+        elseif not opened and rec.state == "opened" and not opening[gid] and M.showOpened(obj) then
+            M.syncMirror(obj, rec)
+            M.log(PART, "an opened record on a sealed " .. kind .. " at " .. gid .. ": its lid taken off to match, unpaid")
+        end
         adoptLegacy(obj, rec)
         return rec, container
+    end
+
+    --- Empties a container here and, in multiplayer, on every client that was sent its items.
+    local function stripEverywhere(container)
+        if M.isMultiplayer() and sendRemoveItemFromContainer ~= nil then
+            local items = container:getItems()
+            for k = 0, items:size() - 1 do sendRemoveItemFromContainer(container, items:get(k)) end
+        end
+        container:removeAllItems()
+    end
+
+    --- AN ORPHAN: a sealed box the map kept and the store lost (a chunk saved without the world's
+    --- mod data, after a crash), which told the survivor it is not there any more. Sealed again:
+    --- its tier, theme, number and code are drawn from its square and the world's salt, so they
+    --- come back as they were while the salt holds, and its tag is never believed. Only the sealed
+    --- tile of the kind its container is: the mod alone places those, and an opened box
+    --- (furniture a player can carry) never becomes sealed again. A keyed box takes its key id
+    --- again (Keys.assignKeyId, a draw on the gate and the salt), so a key minted for it still opens it,
+    --- and owes its building its key and notes again (Stash.queueOwedAt): it cannot tell what it gave.
+    local function adoptOrphan(obj, i)
+        local kind, opened = M.kindOfSprite(M.liveSpriteName(obj))
+        if kind == nil or opened then return nil end
+        local container = obj:getContainerByIndex(i)
+        if container == nil or M.kindForContainer(container:getType()) ~= kind then return nil end
+        local square = obj:getSquare()
+        local gid = M.gateId(square:getX(), square:getY(), square:getZ(), i)
+        -- A record on another tile of the square keeps it: sealObject would refuse, after the strip.
+        if M.store().gates[gid] ~= nil then return nil end
+        local room = square:getRoom()
+        -- No record, so no fill was ever stripped: the clients may hold a vanilla fill and an old tag.
+        stripEverywhere(container)
+        local rec = M.sealObject(obj, container, room ~= nil and room:getName() or nil)
+        if rec == nil then return nil end
+        -- Keys.lua requires this file, so its assignKeyId is reached at run time.
+        if M.assignKeyId ~= nil then M.assignKeyId(gid) end
+        -- Stash.lua requires this file, so its queueOwedAt is reached at run time.
+        if M.queueOwedAt ~= nil then M.queueOwedAt(square, gid, kind) end
+        if M.isMultiplayer() then obj:transmitModData() end
+        M.debug(PART, "adopted an orphan " .. kind .. " at " .. gid)
+        return rec, container
+    end
+
+    --- M.gateOf, or the orphan adopted when the store lost this box: what a sledge, a judge or a
+    --- request about this one object asks.
+    function M.gateOrOrphan(obj, i)
+        local rec, container = M.gateOf(obj, i)
+        if rec ~= nil then return rec, container end
+        if obj == nil or i == nil or obj:getSquare() == nil then return nil end
+        return adoptOrphan(obj, i)
     end
 
     --- The world object, its container and its store record at a gate id's coordinates, or nil.
@@ -172,6 +326,12 @@ do
         for k = 0, objects:size() - 1 do
             local obj = objects:get(k)
             local rec, container = M.gateOf(obj, i)
+            if rec ~= nil then return obj, container, rec end
+        end
+        -- sealObject never overwrites a record, so a record on another tile stays nothing here.
+        for k = 0, objects:size() - 1 do
+            local obj = objects:get(k)
+            local rec, container = adoptOrphan(obj, i)
             if rec ~= nil then return obj, container, rec end
         end
         return nil
@@ -209,7 +369,7 @@ do
             for route, p in pairs(rec.progress) do progress[route] = p end
         end
         local out = { v = M.GATE_VERSION, kind = rec.kind, tier = rec.tier, theme = rec.theme, state = rec.state,
-            progress = progress, by = rec.by, jammed = rec.jammed, no = rec.no }
+            progress = progress, by = rec.by, no = rec.no, admin = rec.admin == true or nil }
         if M.isSafeKind(rec.kind) then
             out.revealed = M.maskedCode(rec.revealed)
             out.triesLeft = M.safeTriesLeft(rec)
@@ -219,7 +379,7 @@ do
         return out
     end
 
-    -- Recursion is bounded by `want`, which nests two deep: a deeper forged table fails at once.
+    -- Recursion is bounded by `want`, which nests three deep: a deeper forged table fails at once.
     local function same(have, want)
         if type(have) ~= "table" or type(want) ~= "table" then return have == want end
         for k, v in pairs(have) do
@@ -283,19 +443,30 @@ do
         if obj == nil then return nil end
         local rec = M.gateOf(obj, obj:getContainerIndex(container))
         if rec == nil or rec.state ~= "sealed" then return nil end
-        container:removeAllItems()
+        -- Another fill handler may already have sent its items (Guns of 93 sends each gun it makes).
+        stripEverywhere(container)
         return "restrip"
     end
 
     -- NOT M.addHandler. That drops a handler after its first failure, and this one runs once per
     -- container: one odd container would end the guard for the session. A failure here is a
     -- defect, rate-limited, and the next container is judged on its own.
+    -- LAST IN LINE. Handlers run in the order added (Event.java:33), so a loot mod's handler added
+    -- after this one could stock a sealed box after its strip: once every mod has loaded, this
+    -- one goes again to the end.
     if M.isWorldAuthority() then
         if Events ~= nil and Events.OnFillContainer ~= nil then
-            Events.OnFillContainer.Add(function(roomName, containerType, container)
+            local function guard(roomName, containerType, container)
                 local ok, err = pcall(M.onFill, roomName, containerType, container)
                 if not ok then M.defect(PART, "fill of " .. tostring(containerType) .. ": " .. tostring(err)) end
-            end)
+            end
+            local function goLast()
+                Events.OnFillContainer.Remove(guard)
+                Events.OnFillContainer.Add(guard)
+            end
+            Events.OnFillContainer.Add(guard)
+            M.addHandler(PART, "OnGameStart", goLast)
+            M.addHandler(PART, "OnServerStarted", goLast)
             M.status(PART, true)
         else
             M.defect(PART, "Events.OnFillContainer does not exist on this build", true)

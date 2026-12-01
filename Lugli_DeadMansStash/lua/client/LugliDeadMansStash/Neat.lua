@@ -10,6 +10,7 @@
 
 require "ISUI/ISButton"
 require "LugliDeadMansStash/Core"
+require "LugliDeadMansStash/ArtKeys"
 require "neatui_framework/neattool/neattool_3patch"
 require "neatui_framework/neattool/neattool_truncatetext"
 require "neatui_framework/scrollview/niscrollbar"
@@ -135,16 +136,16 @@ do
     N.UI_ROOT = "media/ui/LugliDMS/"
     local uiTextures = {}
     function N.tex(key)
-        local path = N.UI_ROOT .. key .. ".png"
-        local t = uiTextures[path]
+        local t = uiTextures[key]
         if t == nil then
-            t = getTexture(path)
-            uiTextures[path] = t
+            t = getTexture(N.UI_ROOT .. key .. ".png")
+            uiTextures[key] = t
         end
         return t
     end
 
-    --- Each piece's size in the art's own pixels, twice its size at UI scale 1. A key stands for
+    --- Each piece's size in the art's own pixels, twice its size at UI scale 1 (four times for Work/Ripple
+    --- and Hint/Mouse_Ghost, which are drawn that large: UI textures get no mipmaps). A key stands for
     --- itself and for every "<key>_<suffix>" without an entry of its own (Keypad/Seg for Seg_0
     --- .. Seg_Ghost). tools/dms-ui-art.py --check holds this table to the PNGs.
     N.UI_SIZE = {
@@ -152,20 +153,35 @@ do
         ["Keypad/Led"] = { 40, 40 }, ["Keypad/Seg"] = { 32, 56 },
         ["Dial/Plate"] = { 360, 360 }, ["Dial/Face"] = { 256, 256 }, ["Dial/Index"] = { 40, 48 },
         ["Dial/Window"] = { 64, 80 }, ["Dial/Turn"] = { 64, 64 },
-        ["Hint/Mouse"] = { 40, 48 },
-        ["Work/Drill_Backdrop"] = { 560, 184 }, ["Work/Drill_Bit"] = { 260, 48 }, ["Work/Drill_Chips"] = { 48, 32 },
-        ["Work/Gauge_Frame"] = { 520, 32 }, ["Work/Gauge_Fill"] = { 512, 24 },
-        ["Work/Seam_Backdrop"] = { 560, 184 }, ["Work/Seam_Cut"] = { 24, 160 }, ["Work/Spark"] = { 48, 48 },
-        ["Work/Torch_Tip"] = { 120, 56 },
-        ["Work/Lid_Backdrop"] = { 560, 184 }, ["Work/Lid"] = { 420, 56 }, ["Work/Crowbar"] = { 260, 64 },
-        ["Work/Nails_Backdrop"] = { 560, 184 }, ["Work/Nail_In"] = { 40, 40 }, ["Work/Nail_Out"] = { 40, 96 },
-        ["Work/Hammer_Claw"] = { 160, 96 },
-        ["Work/Pins_Backdrop"] = { 560, 184 }, ["Work/Pin_Key"] = { 20, 56 }, ["Work/Pin_Driver"] = { 20, 48 },
-        ["Work/Spring"] = { 20, 56 }, ["Work/Pick"] = { 360, 40 }, ["Work/Tension"] = { 120, 40 },
-        ["Work/Shackle_Backdrop"] = { 560, 184 }, ["Work/Shackle_Bar"] = { 140, 120 },
-        ["Work/Shackle_Cut"] = { 140, 120 }, ["Work/Cutter_Jaws"] = { 220, 120 },
-        ["Work/Stethoscope"] = { 120, 120 },
-        ["Work/Wires_Backdrop"] = { 560, 184 }, ["Work/Wire"] = { 24, 150 }, ["Work/Clip"] = { 48, 48 },
+        ["Hint/Mouse"] = { 40, 48 }, ["Hint/Mouse_Ghost"] = { 80, 96 },
+        ["Work/Drill_Chips"] = { 48, 32 }, ["Work/Drill_Sparks"] = { 64, 64 },
+        ["Work/Seam_Chalk"] = { 8, 8 }, ["Work/Seam_Kerf"] = { 14, 14 }, ["Work/Seam_Ember"] = { 14, 14 },
+        ["Work/Spark"] = { 48, 48 }, ["Work/Torch_Body"] = { 120, 56 },
+        ["Work/Torch_Flame"] = { 120, 56 },
+        ["Work/Seam_Puddle"] = { 64, 64 }, ["Work/Heat_Soak"] = { 160, 160 },
+        ["Work/Pin_Key"] = { 22, 56 }, ["Work/Pin_Driver"] = { 22, 76 },
+        ["Work/Spring"] = { 22, 56 }, ["Work/Pick"] = { 720, 72 },
+        ["Work/Stethoscope"] = { 120, 120 }, ["Work/Ripple"] = { 192, 192 },
+        ["Work/Keypad_Led"] = { 48, 48 }, ["Work/Key"] = { 260, 56 },
+        ["Game/Pry_Backdrop"] = { 800, 400 }, ["Game/Pry_Lid"] = { 440, 44 }, ["Game/Crowbar"] = { 320, 40 },
+        ["Game/Snap_Backdrop"] = { 800, 400 }, ["Game/Snap_Crown"] = { 48, 26 }, ["Game/Snap_Chevron"] = { 28, 36 },
+        ["Game/Pick_Backdrop"] = { 800, 400 }, ["Game/Battery_Backdrop"] = { 800, 400 },
+        ["Game/Battery_Cell"] = { 232, 80 }, ["Game/Battery_Dead"] = { 232, 80 }, ["Game/Battery_Spring"] = { 34, 56 },
+        ["Game/Mark_Plus"] = { 48, 48 }, ["Game/Mark_Minus"] = { 48, 48 },
+        ["Game/Key_Backdrop"] = { 800, 400 }, ["Game/Key_Turn"] = { 200, 48 },
+        ["Game/Cut_Backdrop"] = { 800, 400 }, ["Game/Cut_Handle"] = { 512, 64 }, ["Game/Cut_Notch"] = { 28, 24 },
+        ["Game/Cut_Through"] = { 160, 192 }, ["Game/Cut_Scrape"] = { 16, 28 },
+        ["Game/Door_Backdrop"] = { 800, 400 }, ["Game/Drill_Backdrop"] = { 800, 400 }, ["Game/Drill_Wheel"] = { 200, 200 },
+        ["Game/Drill_Bit"] = { 290, 48 },
+        ["Game/Jimmy_Backdrop"] = { 800, 400 }, ["Game/Jimmy_Jamb"] = { 368, 224 }, ["Game/Jimmy_Tongue"] = { 232, 58 },
+        ["Game/Jimmy_Driver"] = { 44, 164 }, ["Game/Jimmy_Arrow"] = { 40, 92 },
+        ["Game/Claw_Backdrop"] = { 800, 400 }, ["Game/Claw_Board"] = { 800, 100 }, ["Game/Claw_Hammer"] = { 232, 124 },
+        ["Game/Claw_Nail"] = { 32, 72 },
+        ["Game/Force_Backdrop"] = { 800, 400 }, ["Game/Force_Lid"] = { 348, 60 }, ["Game/Force_Arrow"] = { 56, 128 },
+        ["Game/Smash_Backdrop"] = { 800, 400 }, ["Game/Smash_Sledge"] = { 372, 104 }, ["Game/Smash_Chevron"] = { 32, 32 },
+        ["Game/Smash_Hasp"] = { 72, 120 }, ["Game/Smash_Burst"] = { 64, 64 },
+        ["Game/Bypass_Backdrop"] = { 800, 400 }, ["Game/Bypass_Meter"] = { 180, 150 }, ["Game/Bypass_Needle"] = { 84, 12 },
+        ["Game/Bypass_Probe"] = { 48, 202 }, ["Game/Bypass_Splice"] = { 30, 44 }, ["Game/Bypass_Spark"] = { 80, 80 },
     }
 
     --- A piece's native width and height, or nil for one the table does not know.
@@ -197,6 +213,28 @@ do
         local x0, y0 = math.floor(ox + px * s + 0.5), math.floor(oy + py * s + 0.5)
         local x1, y1 = math.floor(ox + (px + w) * s + 0.5), math.floor(oy + (py + h) * s + 0.5)
         return N.draw(el, key, x0, y0, x1 - x0, y1 - y0, a, c and c.r, c and c.g, c and c.b)
+    end
+
+    --- A piece turned `angle` radians (clockwise on screen) about its own art pixel ax, ay, which
+    --- lands on x, y of the element, at its native size times `s`. The engine's four-corner draw
+    --- (UIElement.DrawTexture) takes screen pixels, so the element's own place is added here.
+    function N.quad(el, key, x, y, ax, ay, angle, s, a, c)
+        local t = N.tex(key)
+        local w, h = N.size(key)
+        if t == nil or w == nil then return false end
+        local ox, oy = el:getAbsoluteX() + x, el:getAbsoluteY() + y
+        local cs, sn = math.cos(angle) * s, math.sin(angle) * s
+        local function at(px, py)
+            local dx, dy = px - ax, py - ay
+            return ox + dx * cs - dy * sn, oy + dx * sn + dy * cs
+        end
+        local tlx, tly = at(0, 0)
+        local trx, try = at(w, 0)
+        local brx, bry = at(w, h)
+        local blx, bly = at(0, h)
+        el:drawTextureAllPoint(t, tlx, tly, trx, try, brx, bry, blx, bly, c and c.r or 1, c and c.g or 1,
+            c and c.b or 1, a or 1)
+        return true
     end
 
     --- Run draw() with everything outside x, y, w, h cut away: a piece shown in part (a gauge's
@@ -333,6 +371,21 @@ do
         end
     end
 
+    --- A pip as a ring in `c`, hollow on the panel: a mark that reads apart from a filled pip
+    --- without its colour (a failed round beside the current one).
+    function N.pipRing(el, x, y, size, c)
+        local t = N.art("disc")
+        local wall = math.max(2, math.floor(size / 4 + 0.5))
+        local inner, p = size - wall * 2, N.PANEL_TINT
+        if t ~= nil then
+            el:drawTextureScaled(t, x, y, size, size, 1, c.r, c.g, c.b)
+            if inner > 0 then el:drawTextureScaled(t, x + wall, y + wall, inner, inner, 1, p, p, p) end
+        else
+            el:drawRect(x, y, size, size, 1, c.r, c.g, c.b)
+            if inner > 0 then el:drawRect(x + wall, y + wall, inner, inner, 1, p, p, p) end
+        end
+    end
+
     --- The controller's focus: an accent pill around a pill-shaped thing, else an accent frame.
     function N.focusRing(el, x, y, w, h, pill)
         local c = N.accent
@@ -438,14 +491,15 @@ do
     --- A controls bar: each entry a keyboard key's name on a key cap ({ key = "Enter" }) or the
     --- game's own controller glyph ({ pad = "AButton", a Joypad.Texture name }) or a mouse
     --- ({ mouse = "Mouse_Wheel", Hint/Mouse_Left, _Wheel or _Drag }), then its `label`,
-    --- left to right from x on a row `h` tall. An entry that would pass `maxW` and every one after it
-    --- is left out, never squeezed. Returns the width drawn.
+    --- left to right from x on a row `h` tall. An entry marked `keep` (the way out: Close, Stop
+    --- work) is always drawn, its room taken first; any other entry that would pass `maxW` in
+    --- what is left, and every one after it, is left out, never squeezed. Returns the width drawn.
     function N.hints(el, entries, x, y, h, maxW)
         local tm = getTextManager()
         local fh = N.fontH()
         local inner, between = N.scale(5, fh), N.scale(16, fh)
         local ty = y + math.floor((h - fh) / 2)
-        local cx = x
+        local rows, kept = {}, 0
         for _, e in ipairs(entries) do
             local glyph = e.pad ~= nil and Joypad ~= nil and Joypad.Texture ~= nil and Joypad.Texture[e.pad] or nil
             local glyphW = h
@@ -456,21 +510,45 @@ do
             end
             if glyph == nil then glyphW = math.max(h, tm:MeasureStringX(N.FONT, tostring(e.key)) + N.scale(12, fh)) end
             local w = glyphW + inner + tm:MeasureStringX(N.FONT, e.label)
-            if cx + w - x > maxW then break end
-            if glyph ~= nil then
-                el:drawTextureScaled(glyph, cx, y, glyphW, h, 1, 1, 1, 1)
+            rows[#rows + 1] = { e = e, glyph = glyph, glyphW = glyphW, w = w }
+            if e.keep == true then kept = kept + w + between end
+        end
+        local used, full = 0, false
+        for _, r in ipairs(rows) do
+            if r.e.keep == true then
+                kept = kept - r.w - between
+                -- A row too narrow for even the kept ones cuts their labels, never drops them.
+                local room = maxW - used - kept - r.glyphW - inner
+                r.label = N.fit(r.e.label, math.max(0, room), N.FONT)
+                r.w = math.min(r.w, r.glyphW + inner + tm:MeasureStringX(N.FONT, r.label))
+                used = used + r.w + between
+                r.shown = true
+            elseif not full and used + kept + r.w <= maxW then
+                used = used + r.w + between
+                r.shown = true
             else
-                local l, m, r = N.art("keyL"), N.art("keyM"), N.art("keyR")
-                if l == nil or m == nil or r == nil
-                    or NeatTool.ThreePatch.drawHorizontal(el, cx, y, glyphW, h, l, m, r, 1, 1, 1, 1) ~= true then
-                    el:drawRect(cx, y, glyphW, h, 1, 0.78, 0.78, 0.76)
-                end
-                local s = tostring(e.key)
-                el:drawText(s, cx + math.floor((glyphW - tm:MeasureStringX(N.FONT, s)) / 2), ty - N.scale(1, fh),
-                    0.13, 0.13, 0.14, 1, N.FONT)
+                full = true
             end
-            el:drawText(e.label, cx + glyphW + inner, ty, N.textDim.r, N.textDim.g, N.textDim.b, 1, N.FONT)
-            cx = cx + w + between
+        end
+        local cx = x
+        for _, row in ipairs(rows) do
+            if row.shown then
+                local e, glyph, glyphW = row.e, row.glyph, row.glyphW
+                if glyph ~= nil then
+                    el:drawTextureScaled(glyph, cx, y, glyphW, h, 1, 1, 1, 1)
+                else
+                    local l, m, r = N.art("keyL"), N.art("keyM"), N.art("keyR")
+                    if l == nil or m == nil or r == nil
+                        or NeatTool.ThreePatch.drawHorizontal(el, cx, y, glyphW, h, l, m, r, 1, 1, 1, 1) ~= true then
+                        el:drawRect(cx, y, glyphW, h, 1, 0.78, 0.78, 0.76)
+                    end
+                    local s = tostring(e.key)
+                    el:drawText(s, cx + math.floor((glyphW - tm:MeasureStringX(N.FONT, s)) / 2), ty - N.scale(1, fh),
+                        0.13, 0.13, 0.14, 1, N.FONT)
+                end
+                el:drawText(row.label or e.label, cx + glyphW + inner, ty, N.textDim.r, N.textDim.g, N.textDim.b, 1, N.FONT)
+                cx = cx + row.w + between
+            end
         end
         return math.max(0, cx - between - x)
     end
@@ -511,6 +589,65 @@ do
     --- close button, a button's label.
     function N.fit(text, width, font)
         return NeatTool.truncateText(text, width, font, "...")
+    end
+
+    --- N.wrap held to `maxLines`: text that runs longer ends its last line in an ellipsis, so a
+    --- cut sentence never reads as a whole one.
+    function N.wrapCut(text, width, font, maxLines)
+        local lines = N.wrap(text, width, font)
+        if #lines <= maxLines then return lines end
+        local out = {}
+        for i = 1, maxLines - 1 do out[i] = lines[i] end
+        out[maxLines] = N.fit(lines[maxLines] .. " " .. lines[maxLines + 1], width, font)
+        return out
+    end
+
+    --- Size a button to `label`: its width and `pad` beside it, at most `maxW`, the label cut with
+    --- an ellipsis past that. Returns the width; the caller places the button.
+    function N.fitButton(btn, label, maxW, pad)
+        local font = btn.font or N.FONT
+        local w = math.max(0, math.min(maxW, getTextManager():MeasureStringX(font, label) + pad))
+        btn:setWidth(w)
+        btn:setTitle(N.fit(label, w - math.floor(pad / 2), font))
+        return w
+    end
+
+    -- ---- the controller ---------------------------------------------------------------------------
+
+    --- The windows each local player's controller was handed (code, inspect, note), oldest first,
+    --- by player number: closing one hands the pad to the newest still open, not to the world.
+    local padWindows = {}
+
+    local function padDrives(num)
+        return JoypadState ~= nil and JoypadState.players ~= nil and JoypadState.players[num + 1] ~= nil
+    end
+
+    --- Hand player `num`'s controller, when one drives that player, to `win`.
+    function N.padFocus(num, win)
+        local list = padWindows[num] or {}
+        for i = #list, 1, -1 do
+            if list[i] == win then table.remove(list, i) end
+        end
+        list[#list + 1] = win
+        padWindows[num] = list
+        if padDrives(num) then pcall(setJoypadFocus, num, win) end
+    end
+
+    --- `win` is closing: the controller goes to the newest other window of `num` still showing,
+    --- else back to the survivor.
+    function N.padRelease(num, win)
+        local list = padWindows[num] or {}
+        local nextWin = nil
+        for i = #list, 1, -1 do
+            local w = list[i]
+            local ok, shown = pcall(function() return w ~= win and w:isVisible() == true end)
+            if not (ok and shown) then
+                table.remove(list, i)
+            elseif nextWin == nil then
+                nextWin = w
+            end
+        end
+        if padDrives(num) then pcall(setJoypadFocus, num, nextWin) end
     end
 
     -- WHERE EACH KIND OF WINDOW WAS LAST LEFT (user review 2026-11-19: windows stuck in place). A
@@ -607,10 +744,14 @@ do
     end
 
     --- Ask for every texture once, so the first-call nil of a nine-patch and the load of a plain
-    --- texture happen at boot and not on the frame a survivor opens a window.
+    --- texture happen at boot and not on the frame a survivor opens a window. The mod's own art
+    --- too (ArtKeys.lua): the engine loads a texture in the background on its first ask
+    --- (TextureAssetManager), so a piece first asked for mid-game, a dial's next frame, would
+    --- draw blank for a frame.
     local function prime()
         for _, path in pairs(N.TEX) do ninePatch(path) end
         for name in pairs(N.ART) do N.art(name) end
+        for _, key in ipairs(M.ART_KEYS or {}) do N.tex(key) end
     end
 
     M.addHandler(PART, "OnGameBoot", prime)
