@@ -266,7 +266,10 @@ do
     local function keyHint(routes)
         for _, r in ipairs(routes) do
             if r.id == "key" then
-                if r.ok then return M.T("UI_LugliDMS_KeyCarried", "You carry a stash key. It may fit this lock.") end
+                if r.ok or r.reason == M.REASON_KEY_IN_BAG then
+                    return M.T("UI_LugliDMS_KeyCarried", "You carry a stash key. It may fit this lock.")
+                end
+                if r.reason == M.REASON_SAFEHOUSE then return nil end
                 return M.T("UI_LugliDMS_KeyNearby", "Its owner kept a key to it, most likely somewhere in this building.")
             end
         end

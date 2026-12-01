@@ -17,7 +17,8 @@
     vanilla's own reach of the side the survivor stands on (IsoGridSquare.isWithinReachOfCharacter
     reads GridSquareEdgeElement.getSquareFacingCharacter). Never a padlocked thumpable or an admin's
     CustomLock: clearing the key lock would not open either. Never a safehouse the survivor is not
-    allowed in (SafeHouse.getSafeHouse, playerAllowed), on either side of the door.
+    allowed to touch (Gates.safehouseLockedOut, the game's own isSafehouseAllowInteract), on either
+    side of the door.
 
     THE UNLOCK IS VANILLA'S (ISLockDoor:complete): setLockedByKey(false), which also clears the
     lock itself, then syncIsoObject(false, 0, nil, nil) on the door and every double or garage door
@@ -50,7 +51,6 @@ do
 
     M.REASON_DOOR_LOCKSMITH = "IGUI_LugliDMS_DoorNeedsLocksmith"
     M.REASON_DOOR_NOT_LOCKED = "IGUI_LugliDMS_DoorNotLocked"
-    M.REASON_DOOR_SAFEHOUSE = "IGUI_LugliDMS_DoorSafehouse"
 
     -- Between two commands from one survivor, and the share of the pick a submit must come back
     -- after less its network allowance, all as World.lua's (RATE_MS, SUBMIT_FLOOR, SUBMIT_SLACK),
@@ -122,14 +122,6 @@ do
         return out
     end
 
-    local function lockedOut(player, square)
-        if square == nil or SafeHouse == nil then return false end
-        local ok, safe = pcall(SafeHouse.getSafeHouse, square)
-        if not ok or safe == nil then return false end
-        local okA, allowed = pcall(function() return safe:playerAllowed(player) end)
-        return not (okA and allowed == true)
-    end
-
     -- Before 42.22 the engine has no edge-reach helpers: the door's own square stands in for the
     -- side the survivor faces.
     local function within(player, door)
@@ -164,8 +156,9 @@ do
         if not hasLocksmith(player) then return refuse(M.REASON_DOOR_LOCKSMITH) end
         if not M.pickableDoor(door) then return refuse(M.REASON_DOOR_NOT_LOCKED) end
         if sameRoom(player, door) then return refuse(M.REASON_DOOR_NOT_LOCKED) end
-        if lockedOut(player, call(door, "getSquare")) or lockedOut(player, call(door, "getOppositeSquare")) then
-            return refuse(M.REASON_DOOR_SAFEHOUSE, true)
+        if M.safehouseLockedOut(player, call(door, "getSquare"), "interact")
+            or M.safehouseLockedOut(player, call(door, "getOppositeSquare"), "interact") then
+            return refuse(M.REASON_SAFEHOUSE, true)
         end
         if reach and not within(player, door) then return refuse("IGUI_LugliDMS_TooFar", true) end
         local def = M.ROUTES.pick

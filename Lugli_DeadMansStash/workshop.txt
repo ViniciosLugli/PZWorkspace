@@ -60,7 +60,7 @@ description=[/list]
 description=[hr][/hr]
 description=[h1]Compatibility[/h1]
 description=[list]
-description=[*][b]Multiplayer:[/b] fully supported. Install it on the server and every client.
+description=[*][b]Multiplayer:[/b] fully supported. Install it on the server and every client. A box in someone else's safehouse opens only where its loot is open to you.
 description=[*][b]Admins[/b] (in single player, a game in debug mode) can set a box or safe down, fill it with a copy of the bag in their hand, check what it will pay out, take its key or code, and remove it again from the right-click menu. On a server, type [b]/dms help[/b] in chat to see the commands.
 description=[*][b]Requires[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3508537032]NeatUI Framework[/url]. Build 42.20 or newer.
 description=[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3783535220]Neat Lockpicking[/url]:[/b] its lockpicks work on stash locks and locked doors, and its Lockpicking skill makes locks easier and grows as you pick.

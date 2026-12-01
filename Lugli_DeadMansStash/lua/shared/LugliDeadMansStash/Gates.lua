@@ -237,6 +237,8 @@ do
     M.REASON_TOOL_BROKEN = "IGUI_LugliDMS_ToolBroken"
     M.REASON_NO_KEY = "IGUI_LugliDMS_NoKey"
     M.REASON_WRONG_KEY = "IGUI_LugliDMS_WrongKey"
+    M.REASON_SAFEHOUSE = "IGUI_LugliDMS_Safehouse"
+    M.REASON_KEY_IN_BAG = "IGUI_LugliDMS_KeyInBag"
 
     -- WHAT PLAYING THE WORK BUYS (Rounds.lua), at a score q of 1, linear in q, 0 at q 0: the closing
     -- noise's factor, the chance the tool's wear is skipped, the q from which brute force is one
@@ -579,6 +581,20 @@ do
 
     local function isGateKey(item) return M.isGateKeyId(item:getKeyId()) end
 
+    --- Whether the game keeps this survivor's hands off the square for being someone else's
+    --- safehouse, by its own rule: a box as its containers (SafeHouse.isSafehouseAllowLoot, which
+    --- the server's SafehouseAllowLoot and a safehouse war open), a door as its doors
+    --- (isSafehouseAllowInteract, how == "interact"). Outside a safehouse, and in single player,
+    --- never.
+    function M.safehouseLockedOut(player, square, how)
+        if square == nil or SafeHouse == nil then return false end
+        local ok, allowed = pcall(function()
+            if how == "interact" then return SafeHouse.isSafehouseAllowInteract(square, player) end
+            return SafeHouse.isSafehouseAllowLoot(square, player)
+        end)
+        return ok and allowed == false
+    end
+
     --- A key ring, by ItemContainer.haveThisKeyId's own test: its type, or the KeyRing tag.
     local function isKeyRing(item)
         if item:getType() == "KeyRing" then return true end
@@ -599,6 +615,25 @@ do
             end
         end
         return nil
+    end
+
+    --- Whether a key that would open the gate (keyId's own, or with no id any the mod minted) sits
+    --- in a bag, where haveThisKeyId never looks: the survivor is told where it is, not that there
+    --- is none. Asked only once findKey came back empty, so any key below the main inventory is
+    --- one out of reach.
+    local function bagKey(container, keyId, inBag)
+        local items = container:getItems()
+        for i = 0, items:size() - 1 do
+            local item = items:get(i)
+            if instanceof(item, "Key") then
+                if inBag and (keyId == nil and isGateKey(item) or keyId ~= nil and item:getKeyId() == keyId) then
+                    return true
+                end
+            elseif instanceof(item, "InventoryContainer") then
+                if bagKey(item:getInventory(), keyId, true) then return true end
+            end
+        end
+        return false
     end
 
     --- The key that opens this gate, found where a door's key is (main inventory and key rings):
@@ -846,6 +881,7 @@ do
             return refuse(routeId, M.REASON_NOT_SEALED)
         end
         if not routeOfKind(md.kind, routeId) then return refuse(routeId, M.REASON_UNKNOWN_ROUTE) end
+        if M.safehouseLockedOut(player, square) then return refuse(routeId, M.REASON_SAFEHOUSE) end
         if def.lockout and M.lockedFor(md) > 0 then return refuse(routeId, M.REASON_LOCKED_OUT) end
         if M.KINDS[md.kind].keypad then
             local powered = M.keypadPowered(md, square)
@@ -867,6 +903,9 @@ do
             if keyId ~= nil and not M.isGateKeyId(keyId) then return refuse(routeId, M.REASON_WRONG_KEY) end
             key = findKey(player, keyId)
             if key == nil then
+                local inv = inventoryOf(player)
+                local okB, inBag = pcall(function() return inv ~= nil and bagKey(inv, keyId, false) end)
+                if okB and inBag then return refuse(routeId, M.REASON_KEY_IN_BAG) end
                 if keyId ~= nil then return refuse(routeId, M.REASON_WRONG_KEY) end
                 return refuse(routeId, M.REASON_NO_KEY)
             end

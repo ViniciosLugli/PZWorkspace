@@ -191,8 +191,9 @@ Every lockbox and footlocker has its own key, and no other key opens it. The dea
 another container of the same building, in another room than the box's when he could, and in a
 desk, side table, dresser, wardrobe or counter before anything else. A building with no container
 at all leaves it to the first zombie killed within 15 tiles of the building, who carries it. The
-key works from your main inventory or a key ring, like a door key; not from inside a bag. The box's
-window says whether you carry a stash key, and if not, that its key is somewhere close.
+key works from your main inventory or a key ring, like a door key; not from inside a bag, and a
+key left in a bag is said to be there. The box's window says whether you carry a stash key, and if
+not, that its key is somewhere close.
 
 A safe's code is on the owner's notes instead: a crumpled note, a torn page, an old notepad, named
 for the safe they are about. Each says something plain about the code ("The last number is 2, and
@@ -285,7 +286,9 @@ time all apply. A category set to None never shows up in a box.
 Everything is decided by the server: where the boxes are, the keys, the haul, and whether a way
 in was really finished. How well a round went is your game's word, so a modified client can skip
 the cost of a mistake (a bent paperclip, a hotwire's alarm), never the time the work takes. A modified client can ask for anything and
-still gets only what its survivor could do. Two survivors cannot work the same box at once.
+still gets only what its survivor could do. Two survivors cannot work the same box at once. A box
+in someone else's safehouse opens only where the game would let you loot its containers (the
+server's safehouse loot option, or a safehouse war), and its locked doors only in a safehouse war.
 
 Admins (anyone allowed to spawn items; in single player, a game run in debug mode) can set a box or safe down anywhere from the right-click
 menu. Under Admin in any sealed box's menu they can fill it with a copy of what is in the bag in
