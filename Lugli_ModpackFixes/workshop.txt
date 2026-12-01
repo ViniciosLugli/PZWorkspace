@@ -2,7 +2,7 @@ version=1
 title=Lugli - B42 Modpack Compats & Fixes
 description=Fixes for conflicts between popular Build 42 mods, and bugs inside some of them.
 description=
-description=[b]No dependencies.[/b] Build 42.20 or newer. Each fix turns on only with the mods it fixes. If an update changes their code, it stands down instead of guessing. Each fix has a sandbox switch.
+description=[b]No dependencies.[/b] Build 42.20 or newer. Each fix turns on only with the mods it fixes, stands down if an update changes their code, and has a sandbox switch.
 description=
 description=[h1]Combat and zombies[/h1]
 description=[list]
@@ -28,11 +28,12 @@ description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=29969
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3437629766]CleanUI[/url]:[/b] the vanilla tutorial no longer errors on its container steps, and the [url=https://steamcommunity.com/workshop/filedetails/?id=3816324722]Attachments UI[/url] workbench takes CleanUI's look.
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3781990933]Clear Driver View Fix[/url] + [url=https://steamcommunity.com/workshop/filedetails/?id=3501302358]Vehicle Seat UI (KI5)[/url]:[/b] the seat diagram no longer flashes when you start driving.
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=2858201402]Daily Report Journal[/url]:[/b] no longer opens on every new character, and takes the NeatUI look with Neat Rocco's UI.
+description=[*][b]Vanilla:[/b] the Item List and Literature windows no longer stall.
 description=[/list]
 description=[h1]Items, loot and world[/h1]
 description=[list]
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=2713921292]Undead Survivor[/url]:[/b] gas masks are kept when you remove the filter, the Stalker knife can be sharpened, and in multiplayer a corpse shows only loot you can take.
-description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3745718141]Explosives[/url]:[/b] in multiplayer the grenadier zombies' full grenade bandolier really holds its grenades.
+description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3745718141]Explosives[/url]:[/b] in multiplayer the grenadier zombies' full bandolier holds its grenades.
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3171167894]damnlib[/url]:[/b] its military vehicles' seats can be repaired with duct tape or needle and thread.
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3457132019]Specific Loot (KI5)[/url]:[/b] burnt wrecks and several trucks and vans spawn with loot, misspelled items spawn, and no loot gets stuck in the Beetle Buggy, LAV-300 or Step Van SWAT.
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3783433804]Nellis Air Force Base[/url]:[/b] in multiplayer its interiors stay powered, a generator carried in no longer refills for free, and you always have a way out, even after a relog or restart.
@@ -52,10 +53,10 @@ description=[h1]Questions[/h1]
 description=[list]
 description=[*][b]Load order?[/b] Anywhere after the mods it fixes.
 description=[*][b]Add or remove mid-save?[/b] Yes, it adds no items or objects.
-description=[*][b]Multiplayer?[/b] Install it on the server and on every client.
+description=[*][b]Multiplayer?[/b] Install on the server and every client.
 description=[*][b]Languages?[/b] English, Chinese, French, German, Japanese, Korean, Polish, Portuguese (Brazil), Russian and Spanish.
 description=[*][b]Server admins:[/b] a [i]Lua/serverprof-on.txt[/i] file in the server's cache folder logs what each mod sends to players.
-description=[*][b]Did it load?[/b] A [i][Lugli/ModpackFixes][/i] line in console.txt lists each fix and if it loaded.
+description=[*][b]Did it load?[/b] A [i][Lugli/ModpackFixes][/i] line in console.txt says which fixes loaded.
 description=[/list]
 description=[hr][/hr]
 description=Using Guns of Marz? Add [url=https://steamcommunity.com/workshop/filedetails/?id=3839186582]Lugli - Grease of Marz[/url] for its gun fixes:

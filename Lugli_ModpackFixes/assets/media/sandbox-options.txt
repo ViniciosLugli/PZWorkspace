@@ -184,6 +184,20 @@ option LugliModpackFixes.IdpVanilla = {
 	translation = LugliModpackFixes_IdpVanilla,
 }
 
+option LugliModpackFixes.ItemList = {
+	type = boolean,
+	default = true,
+	page = LugliModpackFixes,
+	translation = LugliModpackFixes_ItemList,
+}
+
+option LugliModpackFixes.Literature = {
+	type = boolean,
+	default = true,
+	page = LugliModpackFixes,
+	translation = LugliModpackFixes_Literature,
+}
+
 option LugliModpackFixes.LootNames = {
 	type = boolean,
 	default = true,

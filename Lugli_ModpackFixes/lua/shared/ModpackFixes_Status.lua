@@ -59,6 +59,18 @@ function M.closureFrom(fn, file)
     return ok and type(name) == "string" and string.find(name, file, 1, true) ~= nil
 end
 
+-- True when fn is still the game's own, compiled from the game's file at `path` (relative to
+-- media/lua/<side>/, e.g. "ISUI/ISScrollingListBox.lua"): not a mod's replacement, and not a mod's
+-- copy of that file, whose path has a /mods/ segment.
+function M.isGameFunction(fn, path)
+    if type(fn) ~= "function" then return false end
+    local ok, name = pcall(getFilenameOfClosure, fn)
+    if not ok or type(name) ~= "string" then return false end
+    name = string.gsub(name, "\\", "/")
+    if string.find(name, "/mods/", 1, true) then return false end
+    return string.sub(name, -#path) == path
+end
+
 function M.isDedicatedServer()
     return type(isServer) == "function" and isServer() == true
 end
