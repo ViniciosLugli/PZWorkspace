@@ -109,6 +109,8 @@ function M.readSwitch(def)
 end
 
 function M.switchOn(def)
+    -- A part another mod has stood its own fix down for cannot be switched off (def.forceOn).
+    if def.forceOn then return true end
     if def.switchCache ~= nil then return def.switchCache end
     local v = M.readSwitch(def)
     if M.worldReady then def.switchCache = v end
@@ -197,6 +199,15 @@ function M.standDown(def, why)
     M.log(def.name .. ": stood down for this session: " .. tostring(why))
 end
 
+-- Code that finds after install that another mod already does the part's work: off for the session,
+-- recorded as skipped.
+function M.skip(def, why)
+    if def.open == true then return end
+    def.open = true
+    M.runUndos(def)
+    M.setPart(def.name, nil, tostring(why), "dep")
+end
+
 local function pack(...)
     return { n = select("#", ...), ... }
 end
@@ -231,6 +242,10 @@ function M.makeCtx(def)
 
     function ctx.standDown(why)
         M.standDown(def, why)
+    end
+
+    function ctx.skip(why)
+        M.skip(def, why)
     end
 
     function ctx.undo(fn)

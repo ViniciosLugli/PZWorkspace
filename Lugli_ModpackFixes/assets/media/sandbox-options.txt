@@ -254,6 +254,13 @@ option LugliModpackFixes.NgmSlice = {
 	translation = LugliModpackFixes_NgmSlice,
 }
 
+option LugliModpackFixes.NmwPlace = {
+	type = boolean,
+	default = true,
+	page = LugliModpackFixes,
+	translation = LugliModpackFixes_NmwPlace,
+}
+
 option LugliModpackFixes.P4Place = {
 	type = boolean,
 	default = true,

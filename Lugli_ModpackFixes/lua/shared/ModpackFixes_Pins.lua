@@ -134,6 +134,7 @@ LugliModpackFixes.pins = {
     ["bstroke.hit"] = { mod = "Buttstroke", file = "media/lua/server/Buttstroke_Lua/Script.lua", anchor = "local function Buttstroke_HitZombie(zombie, player)", lines = 52, accept = { 2197221401 } },
     ["bstroke.hitreg"] = { mod = "Buttstroke", file = "media/lua/server/Buttstroke_Lua/Script.lua", anchor = "Events.OnHitZombie.Add(Buttstroke_HitZombie)", lines = 1, accept = { 2995417878 } },
     ["bstroke.options"] = { mod = "Buttstroke", file = "media/sandbox-options.txt", anchor = "VERSION = 1,", lines = 31, accept = { 4017673530 } },
+    ["nmw.wrap"] = { mod = "NicksMoveableWorkstations", file = "media/lua/shared/NicksMoveableWorkstations/NMW_Serializer.lua", anchor = "local function install()", lines = 17, accept = { 3882577228 } },
     ["vanilla.litsetlists"] = { mod = "vanilla", file = "media/lua/client/ISUI/ISLiteratureUI.lua", anchor = "function ISLiteratureUI:setLists()", lines = 105, accept = { 711182297 } },
     ["vanilla.litmedia"] = { mod = "vanilla", file = "media/lua/client/ISUI/ISLiteratureUI.lua", anchor = "function ISLiteratureUI:setMediaLists(scriptItems)", lines = 28, accept = { 1530663136 } },
     ["vanilla.lithidden"] = { mod = "vanilla", file = "media/lua/client/ISUI/ISLiteratureUI.lua", anchor = "function ISLiteratureUI.SetItemHidden(fullType, hidden)", lines = 4, accept = { 3773891955 } },

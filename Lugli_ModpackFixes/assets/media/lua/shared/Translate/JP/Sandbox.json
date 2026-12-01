@@ -74,6 +74,8 @@
     "Sandbox_LugliModpackFixes_NgmSlice_tooltip": "Nick's Generator Manager は1分ごとに、稼働中の各発電機の周りの全マスを1ティックでまとめてスキャンし、それをサーバーと各プレイヤーのゲームで行います。発電機1台あたり約 8 ms かかります。このスキャンを数ティックに分散させるので、発電機のある拠点で数秒ごとに引っかかることがなくなります。負担の計算結果は変わりません。",
     "Sandbox_LugliModpackFixes_P4Place": "Picking Meister: 「中身を拾う」を「配置」の隣に",
     "Sandbox_LugliModpackFixes_P4Place_tooltip": "Better Item Transfer は「置く」の名前を「配置」に変えるため、Picking Meister の「中身を拾う」と「中身を取り出す」の項目がメニューの一番下に移るか、表示されなくなります。これを「落とす」と「配置」の隣に戻します。両方のMODが有効な場合のみ機能します。",
+    "Sandbox_LugliModpackFixes_NmwPlace": "Nick's Moveable Workstations：置いた家具がスプライトを保つ",
+    "Sandbox_LugliModpackFixes_NmwPlace_tooltip": "Nick's Moveable Workstations はゲームの設置呼び出しを引数をずらして渡すため、置いた家具などの可動物にスプライトが付きません。これはゲームが送るとおりに渡します。読み込み順は問いません。Dead Man's Stash が有効な間、このスイッチは何もしません。そちらのMODが同じ不具合を直します。Nick's Moveable Workstations がある時のみ有効。",
     "Sandbox_LugliModpackFixes_ReloadStrap": "バニラ: 素早いリロード用アイテムでリロードやマガジンのエラーが出ない",
     "Sandbox_LugliModpackFixes_ReloadStrap_tooltip": "ALICE ベルトやチェストリグを着用している (または弾薬ケースを装備している) とき、弾薬ストラップなしでショットガンやリボルバーをリロードしたり、武器以外のものを持ったままマガジンに弾を込めたり抜いたりすると、エラーが出てリロード速度の効果が適用されません。バニラの意図どおりに動作するようにします。Reload Those Weapons Again と併用できます。Reload Strap Fix が有効な間はオフになります。",
     "Sandbox_LugliModpackFixes_SealedSeats": "KI5 の車両: 開けられない座席や収納に何も入らない",

@@ -74,6 +74,8 @@
     "Sandbox_LugliModpackFixes_NgmSlice_tooltip": "Nick's Generator Manager는 1분마다 가동 중인 각 발전기 주변의 모든 칸을 한 틱 안에 몰아서 검사하며, 이를 서버와 각 플레이어의 게임에서 모두 수행합니다. 발전기 하나당 약 8 ms가 걸립니다. 이 옵션은 그 검사를 몇 틱에 나누어, 발전기가 있는 기지에서 몇 초마다 멈칫하는 현상이 더 이상 생기지 않게 합니다. 청구 결과는 바뀌지 않습니다.",
     "Sandbox_LugliModpackFixes_P4Place": "Picking Meister: \"배치하기\" 옆에 \"Grab Contents\"",
     "Sandbox_LugliModpackFixes_P4Place_tooltip": "Better Item Transfer가 \"바닥에 물건 놓기\"의 이름을 \"배치하기\"로 바꾸기 때문에, Picking Meister의 \"Grab Contents\"와 \"Unpack Contents\" 항목이 메뉴 맨 아래로 밀려나거나 나타나지 않습니다. 이 옵션은 그 항목을 \"버리기\"와 \"배치하기\" 옆으로 되돌립니다. 두 모드가 모두 활성화되어 있을 때만 작동합니다.",
+    "Sandbox_LugliModpackFixes_NmwPlace": "Nick's Moveable Workstations: 내려놓은 가구가 스프라이트를 유지",
+    "Sandbox_LugliModpackFixes_NmwPlace_tooltip": "Nick's Moveable Workstations은 게임의 배치 호출을 인수가 밀린 채로 넘겨서, 내려놓은 가구와 다른 이동식 물건에 스프라이트가 없습니다. 이것은 게임이 보낸 그대로 넘깁니다. 불러오기 순서는 상관없습니다. Dead Man's Stash가 켜져 있으면 이 스위치는 아무것도 하지 않습니다: 그 모드가 같은 버그를 고칩니다. Nick's Moveable Workstations이 있을 때만 작동합니다.",
     "Sandbox_LugliModpackFixes_ReloadStrap": "바닐라: 빠른 재장전 물건 사용 시 재장전 및 탄창 오류 없음",
     "Sandbox_LugliModpackFixes_ReloadStrap_tooltip": "ALICE 벨트나 체스트 리그를 착용한 상태 (또는 탄약 케이스를 장착한 상태)에서 탄약 스트랩 없이 산탄총이나 리볼버를 재장전하거나, 무기가 아닌 것을 든 채 탄창을 채우거나 비우면 오류가 발생하고 재장전 속도 보너스가 적용되지 않습니다. 이 옵션은 바닐라가 의도한 대로 작동하게 합니다. Reload Those Weapons Again과 함께 사용할 수 있습니다. Reload Strap Fix가 활성화되어 있는 동안에는 꺼집니다.",
     "Sandbox_LugliModpackFixes_SealedSeats": "KI5 차량: 열 수 없는 좌석이나 수납공간에 아무것도 들어가지 않음",

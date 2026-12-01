@@ -6,7 +6,7 @@ description=[b]No dependencies.[/b] Build 42.20 or newer. Each fix turns on only
 description=
 description=[h1]Combat and zombies[/h1]
 description=[list]
-description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3833349401]Super Gore[/url]:[/b] zombies it finishes off (a severed head, a burst chest) now count as your kills.
+description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3833349401]Super Gore[/url]:[/b] zombies it finishes off now count as your kills.
 description=[*][b]Super Gore + [url=https://steamcommunity.com/workshop/filedetails/?id=3783283328]Special Zombies: Tank[/url]:[/b] a Tank no longer dies to almost any hit, or heals when a limb is cut.
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3781428012]Zero to Chad[/url]:[/b] in multiplayer kills keep counting after you change clothes and cannot be faked; the panic cap holds.
 description=[*][b]Better Push, Buttstroke:[/b] in multiplayer the domino push shows for everyone and a gun-stock hit counts once. The push follows the line; neither runs from a car seat.
@@ -40,22 +40,23 @@ description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=37834
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3436499337]Vehicle Military Zones[/url] + [url=https://steamcommunity.com/workshop/filedetails/?id=3624971238]Yet Another PZ Library[/url]:[/b] its old zone script no longer errors on world load.
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3413150945]More Damaged Objects[/url], [url=https://steamcommunity.com/workshop/filedetails/?id=3484263516]Raven Creek[/url]:[/b] street lights, hedges, ladders, fences and signs get their vanilla properties back.
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3342191739]Gyde's Trait Magazines[/url] + [url=https://steamcommunity.com/workshop/filedetails/?id=3776852122]Extended[/url]:[/b] the Handy magazine gives its four skill levels.
+description=[*][b]Nick's Moveable Workstations:[/b] placed furniture stops vanishing.
 description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=2447729538]Fluffy Hair[/url]:[/b] two hoodies no longer show the hood up when it is down.
-description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3736837081]Get Up Quick[/url]:[/b] what you hold is hidden while you stand up, as in vanilla.
+description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3736837081]Get Up Quick[/url]:[/b] what you hold is hidden while you stand up.
 description=[/list]
 description=[h1]Generators and power[/h1]
 description=[list]
-description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3794099205]Nick's Generator Manager[/url]:[/b] its billing no longer freezes the game each minute. Its numbers read like the game's own, a [url=https://steamcommunity.com/workshop/filedetails/?id=3804093735]Badlands Power[/url] battery bank lists only what it pays for, and in multiplayer only a nearby player allowed in its safehouse can change what it powers.
+description=[*][b][url=https://steamcommunity.com/workshop/filedetails/?id=3794099205]Nick's Generator Manager[/url]:[/b] its billing no longer freezes the game each minute. Its numbers match the game's, a [url=https://steamcommunity.com/workshop/filedetails/?id=3804093735]Badlands Power[/url] battery bank lists only what it pays for, and in multiplayer only a nearby player allowed in its safehouse can change what it powers.
 description=[*][b]Nick's Generator Manager + [url=https://steamcommunity.com/workshop/filedetails/?id=3723726293]Neat Rocco's UI[/url]:[/b] the generator window lists what that generator pays for, adding up to its Total, and Manage Power opens in Neat Rocco's style without stutter.
 description=[*][b]Badlands Power + Neat Rocco's UI:[/b] the generator window keeps Badlands Power's names, and the battery bank shows its charge and batteries instead of a fuel tank.
 description=[/list]
 description=[h1]Questions[/h1]
 description=[list]
 description=[*][b]Load order?[/b] Anywhere after the mods it fixes.
-description=[*][b]Add or remove mid-save?[/b] Yes, it adds no items or objects.
+description=[*][b]Add or remove mid-save?[/b] Yes, it adds no items.
 description=[*][b]Multiplayer?[/b] Install on the server and every client.
 description=[*][b]Languages?[/b] English, Chinese, French, German, Japanese, Korean, Polish, Portuguese (Brazil), Russian and Spanish.
-description=[*][b]Server admins:[/b] a [i]Lua/serverprof-on.txt[/i] file in the server's cache folder logs what each mod sends to players.
+description=[*][b]Server admins:[/b] a [i]Lua/serverprof-on.txt[/i] file in the server's cache logs what each mod sends to players.
 description=[*][b]Did it load?[/b] A [i][Lugli/ModpackFixes][/i] line in console.txt says which fixes loaded.
 description=[/list]
 description=[hr][/hr]

@@ -74,6 +74,8 @@
     "Sandbox_LugliModpackFixes_NgmSlice_tooltip": "Nick's Generator Manager 每分钟会在一个 tick 内扫描每台运行中发电机周围的所有格子, 在服务器和每位玩家的游戏中都是如此: 每台发电机约 8 ms. 此选项把这次扫描分摊到几个 tick 中, 有发电机的基地不再每隔几秒卡顿一次. 计费结果不变.",
     "Sandbox_LugliModpackFixes_P4Place": "Picking Meister: \"拿取内容物\"位于\"放置\"旁边",
     "Sandbox_LugliModpackFixes_P4Place_tooltip": "Better Item Transfer 把\"放置物品\"改名为\"放置\", 导致 Picking Meister 的\"拿取内容物\"和\"Unpack Contents\"选项移到菜单底部或不再出现. 此选项把它放回\"扔掉\"和\"放置\"旁边. 仅在两个模组都启用时生效.",
+    "Sandbox_LugliModpackFixes_NmwPlace": "Nick's Moveable Workstations：放下的家具保留贴图",
+    "Sandbox_LugliModpackFixes_NmwPlace_tooltip": "Nick's Moveable Workstations 在转发游戏的放置调用时参数错位，因此你放下的家具和其他可移动物品没有贴图。此修复按游戏发送的方式转发调用，任何加载顺序都有效。启用 Dead Man's Stash 时此开关无效：该模组修复了同一个问题。仅在启用 Nick's Moveable Workstations 时生效。",
     "Sandbox_LugliModpackFixes_ReloadStrap": "原版: 使用快速装填物品时不再出现装填或弹匣错误",
     "Sandbox_LugliModpackFixes_ReloadStrap_tooltip": "穿戴 ALICE 腰带或胸挂 (或装备弹药箱) 时, 在没有弹药带的情况下给霰弹枪或左轮手枪装填, 或在手持非武器物品时装填或清空弹匣, 都会报错并跳过装填速度加成. 现在它们会按原版的设计正常工作. 可与 Reload Those Weapons Again 共存. 启用 Reload Strap Fix 时此选项不生效.",
     "Sandbox_LugliModpackFixes_SealedSeats": "KI5 载具: 无法打开的座位或隔舱中不会再出现物品",

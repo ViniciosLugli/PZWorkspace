@@ -48,6 +48,7 @@ errors while running takes its changes back and leaves the game as it is without
 | DsagQuiet | Daily Report Journal (`2858201402/dailystatisticsandgains`) | The journal opens its window on every new character, on a first day with nothing to report. A character who has not opened or closed it yet gets it closed, and it stays as the player leaves it after that. Its key still opens it, and its auto-show after sleep and on death are unchanged. |
 | DsagNeat | Daily Report Journal, Neat Rocco's UI (`Neat_Rocco`) and the NeatUI Framework (`NeatUI_Framework`) | The journal is drawn in the game's plain style, the one window in the pack that does not look like the NeatUI ones. It is drawn as Neat Rocco draws the game's own windows: a NeatUI header with collapse and close buttons (the collapse button drives the journal's own pin and roll-up), the NeatUI body, resize handle and scroll thumb, accent-lined tabs and pill buttons (the reset button stays red), Neat list rows with a rule between the day list and the column beside it, and Neat Rocco's own skins for the note and biography editors and the chart's combo boxes. Its layout, texts and charts are unchanged. |
 | P4Place | Better Item Transfer (`BetterItemTransfer`) and Picking Meister (`P4PickingMeister`) | Better Item Transfer renames Place Item to Place, so Picking Meister's Grab and Unpack Contents entry drops to the bottom of the menu or goes missing. It is back beside Drop and Place, which Better Item Transfer keeps together. |
+| NmwPlace | Nick's Moveable Workstations (`NicksMoveableWorkstations`) | Its placement wrap is written for an older call and shifts 42.22's arguments, so every moveable you set down (furniture, its own stations) comes out with no sprite and vanishes. The call reaches the game as it was made, in either load order, and its stations are still rebuilt once. Dead Man's Stash fixes the same bug; with both active, one fix runs, and this switch does nothing while Dead Man's Stash is active. |
 | CleanUIBlink | CleanUI (`CleanUI`) | CleanUI's inventory window has no `setBlinkingContainer`, so the vanilla tutorial errors when it points at a container. The method is added with vanilla's meaning, drawn as a pulsing overlay over CleanUI's container buttons. |
 | AuiCleanUI | Attachments UI (`AttachmentsUI`) and CleanUI (`CleanUI`) | The weapon workbench keeps its own flat look beside CleanUI's windows. While CleanUI's clean inventory is on, the workbench, part picker, presets and patch editor draw with CleanUI's title bar, background, border and buttons, at the opacities set in CleanUI's options. Attachments UI's own options are not touched. |
 | SeatView | Clear Driver View Fix (`ClearDriverViewFix`) and Vehicle Seat UI (`VSUIKI5`) | KI5's seat UI replaces the seat diagram's drawing and drops Clear Driver View Fix's guard, so the diagram flashes when you start driving. It stays hidden while you drive with the engine on. |
@@ -94,7 +95,9 @@ switch, and they need this mod to load after the mod they correct.
 
 ## Load order
 
-Anywhere after the mods it fixes. The end of the list is simplest.
+Anywhere after the mods it fixes. The end of the list is simplest. The Nick's Moveable Workstations
+fix works on either side of that mod: listed after it, this mod's own
+`NicksMoveableWorkstations/NMW_Serializer.lua` runs in place of that mod's file of the same name.
 
 ## Languages
 
