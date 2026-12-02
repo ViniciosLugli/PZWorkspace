@@ -64,6 +64,8 @@ active, so any subset of the maps works; maps not on the list keep their own dra
 - **Old Dirkerdam Map Fix.** This mod replaces it. While it is active, Dirkerdam's world map and
   minimap data are left to it (the part reports `skipped`), so the two never mix.
 - **A map's mod active but its folder not in `Map=`.** Its labels and previews stay out.
+- **Maps with no spawn points of their own** (Road to Bedford, Atlas Underground Complex) are not
+  in the spawn list, by their own design, but their previews still draw on the spawn screen.
 - **A spawn screen without Muldraugh** (a server whose `Map=` leaves vanilla out). The previews
   replace the game's vector view only when every listed map has one; otherwise the vector view
   stays, so an unknown map is still drawn.

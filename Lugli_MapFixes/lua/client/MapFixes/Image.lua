@@ -11,20 +11,31 @@ local function imageFor(item)
     return M.images[string.match(item.dir, "^[^;]+")]
 end
 
+local function sizeImage(self)
+    local entry = self.listbox and self.listbox.items and self.listbox.items[self.listbox.selected]
+    local item = entry and entry.item
+    local path = imageFor(item)
+    if path and self.richText then
+        local w = math.floor(self.richText:getWidth() - (self.richText.marginLeft or 0)
+            - (self.richText.marginRight or 0) - 4)
+        if w > 0 and item.lugliImageWidth ~= w then
+            if item.lugliText == nil then item.lugliText = item.desc or "" end
+            local h = math.floor(w * M.IMAGE_H / M.IMAGE_W)
+            item.desc = "<IMAGECENTRE:" .. path .. "," .. w .. "," .. h .. "> <LINE> " .. item.lugliText
+            item.lugliImageWidth = w
+        end
+    end
+end
+
+-- A failure leaves the map's own text, logged once and not retried every frame.
 local function hookRender()
     local original = MapSpawnSelect.render
     MapSpawnSelect.render = function(self, ...)
-        local entry = self.listbox and self.listbox.items and self.listbox.items[self.listbox.selected]
-        local item = entry and entry.item
-        local path = imageFor(item)
-        if path and self.richText then
-            local w = math.floor(self.richText:getWidth() - (self.richText.marginLeft or 0)
-                - (self.richText.marginRight or 0) - 4)
-            if w > 0 and item.lugliImageWidth ~= w then
-                if item.lugliText == nil then item.lugliText = item.desc or "" end
-                local h = math.floor(w * M.IMAGE_H / M.IMAGE_W)
-                item.desc = "<IMAGECENTRE:" .. path .. "," .. w .. "," .. h .. "> <LINE> " .. item.lugliText
-                item.lugliImageWidth = w
+        if not M.imageFailed then
+            local ok, err = pcall(sizeImage, self)
+            if not ok then
+                M.imageFailed = true
+                M.log("spawn image failed, the map's own text kept: " .. tostring(err))
             end
         end
         return original(self, ...)

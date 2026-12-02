@@ -42,7 +42,11 @@ local function hookWorldMap()
         local name = type(directory) == "string" and string.match(directory, "^media/maps/(.+)$")
         if name and M.redirect[name] then
             local result = original(mapUI, "media/maps/" .. M.redirect[name], ...)
-            mapUI.javaObject:getAPIv3():addImagePyramid(M.clear[name])
+            local ok, err = pcall(function() mapUI.javaObject:getAPIv3():addImagePyramid(M.clear[name]) end)
+            if not ok and not M.clearFailed then
+                M.clearFailed = true
+                M.log("forest clearing pyramid failed, the map draws without it: " .. tostring(err))
+            end
             return result
         end
         return original(mapUI, directory, ...)

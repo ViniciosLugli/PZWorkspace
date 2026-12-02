@@ -4,17 +4,22 @@
 -- The engine draws spawn-select pyramids in reverse order of adding: added first, drawn on top.
 -- With no vanilla image listed (a server without Muldraugh), vanilla falls back to vector data; when
 -- every listed map has a preview they replace that view, so each still shows as a paper map.
+-- A preview shows for every map in this world's Map=, not only those listed: Road to Bedford and Atlas
+-- ship no spawnpoints.lua, so they are never a spawn region, but their land is in the world.
 local M = LugliMapFixes
 M.previews = M.previews or {}
 M.previewOrder = M.previewOrder or {}
 
 M.PREVIEW_FILE = "spawnSelectImagePyramid.zip"
 
+-- The folders of the regions vanilla listed, read from its filled list: calling getSpawnRegions again
+-- would reload every spawn file and run every mod's OnSpawnRegionsLoaded a second time.
 local function listedFolders(screen)
-    local ok, regions = pcall(function() return screen:getSpawnRegions() end)
-    if not ok or type(regions) ~= "table" then return nil end
+    local items = screen.listbox and screen.listbox.items
+    if type(items) ~= "table" then return nil end
     local folders = {}
-    for _, region in ipairs(regions) do
+    for _, entry in ipairs(items) do
+        local region = type(entry) == "table" and type(entry.item) == "table" and entry.item.region
         if type(region) == "table" and type(region.name) == "string" then
             folders[string.match(region.name, "^[^;]+")] = true
         end
@@ -22,11 +27,23 @@ local function listedFolders(screen)
     return folders
 end
 
+-- This world's Map= folders (an MP client's are the server's).
+local function worldFolders()
+    local list = getLotDirectories()
+    local folders = {}
+    for i = 0, list:size() - 1 do
+        folders[list:get(i)] = true
+    end
+    return folders
+end
+
+-- With the world's folders unknown, no preview: vanilla's spawn map stays as it is.
 local function shown()
     local out = {}
+    if M.worldFolders == nil then return out end
     for i = 1, #M.previewOrder do
         local folder = M.previewOrder[i]
-        if M.spawnFolders == nil or M.spawnFolders[folder] then
+        if M.worldFolders[folder] then
             out[#out + 1] = M.previews[folder]
         end
     end
@@ -44,6 +61,7 @@ local function allPreviewed(folders)
 end
 
 local function previewsOnly(panel, list)
+    panel.lugliCleared = true
     panel:clear()
     for i = 1, #list do
         panel.mapAPI:addImagePyramid(list[i].path)
@@ -54,24 +72,69 @@ local function previewsOnly(panel, list)
     panel.mapAPI:setBoolean("ImagePyramid", true)
 end
 
+local function afterFill(screen, panel)
+    M.spawnFolders = listedFolders(screen)
+    local pending = shown()
+    if panel and panel.pyramidFileName == nil and #pending > 0 and allPreviewed(M.spawnFolders) then
+        previewsOnly(panel, pending)
+    end
+end
+
+-- Vanilla sets the view bounds to its own image on the first frame; widen them to every preview's.
+local function widenView(self)
+    local list = self.lugliPreviews
+    if list and #list > 0 and not self.hasResetView and self.pyramidFileName and self:getWidth() >= 1
+            and self.mapAPI:getDataCount() == 0 then
+        local x0, y0, x1, y1
+        if self.lugliPreviewsOnly then
+            x0, y0, x1, y1 = math.huge, math.huge, -math.huge, -math.huge
+        else
+            x0, y0 = 0, 0
+            x1 = self.mapAPI:getImagePyramidWidthInSquares(self.pyramidFileName)
+            y1 = self.mapAPI:getImagePyramidHeightInSquares(self.pyramidFileName)
+        end
+        for i = 1, #list do
+            local b = list[i].bounds
+            x0, y0 = math.min(x0, b[1]), math.min(y0, b[2])
+            x1, y1 = math.max(x1, b[3]), math.max(y1, b[4])
+        end
+        self.mapAPI:setBoundsInSquares(x0, y0, x1, y1)
+        self.mapAPI:resetView()
+        self.hasResetView = true
+    end
+end
+
+-- Every step of ours runs under pcall: whatever another mod or a bad file does, the spawn screen
+-- falls back to exactly what vanilla would show, and the failure is logged once.
+local function logOnce(key, msg)
+    M.spawnFailed = M.spawnFailed or {}
+    if not M.spawnFailed[key] then
+        M.spawnFailed[key] = true
+        M.log(msg)
+    end
+end
+
 local function hookSpawnSelect()
     local originalFill = MapSpawnSelect.fillList
     MapSpawnSelect.fillList = function(self, ...)
-        M.spawnFolders = listedFolders(self)
-        if self.mapPanel then
-            self.mapPanel.lugliPreviews = nil
-            self.mapPanel.lugliPreviewsOnly = nil
+        local panel = self.mapPanel
+        if panel then
+            panel.lugliPreviews = nil
+            panel.lugliPreviewsOnly = nil
+            panel.lugliCleared = nil
         end
+        local okWorld, folders = pcall(worldFolders)
+        M.worldFolders = okWorld and folders or nil
+        if not okWorld then logOnce("world", "spawn previews off, the world's maps are unknown: " .. tostring(folders)) end
         local result = originalFill(self, ...)
-        local pending = shown()
-        if self.mapPanel and self.mapPanel.pyramidFileName == nil and #pending > 0
-                and allPreviewed(M.spawnFolders) then
-            local ok, err = pcall(previewsOnly, self.mapPanel, pending)
-            if not ok then
+        local ok, err = pcall(afterFill, self, panel)
+        if not ok then
+            logOnce("fill", "spawn previews failed, vanilla view kept: " .. tostring(err))
+            if panel and panel.lugliCleared then
                 -- previewsOnly cleared vanilla's vector view; fillList clears and rebuilds it whole
-                M.log("spawn previews failed, vanilla view kept: " .. tostring(err))
-                self.mapPanel.lugliPreviews = nil
-                self.mapPanel.lugliPreviewsOnly = nil
+                panel.lugliPreviews = nil
+                panel.lugliPreviewsOnly = nil
+                panel.lugliCleared = nil
                 result = originalFill(self, ...)
             end
         end
@@ -89,34 +152,15 @@ local function hookSpawnSelect()
         if ok then
             self.lugliPreviews = list
         else
-            M.log("spawn previews failed, vanilla image kept: " .. tostring(err))
+            logOnce("image", "spawn previews failed, vanilla image kept: " .. tostring(err))
         end
         return originalSet(self, fileName, ...)
     end
 
-    -- Vanilla sets the view bounds to its own image on the first frame; widen them to every preview's.
     local originalPrerender = MapSpawnSelectImage.prerender
     MapSpawnSelectImage.prerender = function(self, ...)
-        local list = self.lugliPreviews
-        if list and #list > 0 and not self.hasResetView and self.pyramidFileName and self:getWidth() >= 1
-                and self.mapAPI:getDataCount() == 0 then
-            local x0, y0, x1, y1
-            if self.lugliPreviewsOnly then
-                x0, y0, x1, y1 = math.huge, math.huge, -math.huge, -math.huge
-            else
-                x0, y0 = 0, 0
-                x1 = self.mapAPI:getImagePyramidWidthInSquares(self.pyramidFileName)
-                y1 = self.mapAPI:getImagePyramidHeightInSquares(self.pyramidFileName)
-            end
-            for i = 1, #list do
-                local b = list[i].bounds
-                x0, y0 = math.min(x0, b[1]), math.min(y0, b[2])
-                x1, y1 = math.max(x1, b[3]), math.max(y1, b[4])
-            end
-            self.hasResetView = true
-            self.mapAPI:setBoundsInSquares(x0, y0, x1, y1)
-            self.mapAPI:resetView()
-        end
+        local ok, err = pcall(widenView, self)
+        if not ok then logOnce("view", "spawn preview view failed, vanilla view kept: " .. tostring(err)) end
         return originalPrerender(self, ...)
     end
 end
