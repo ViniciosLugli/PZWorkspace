@@ -87,7 +87,7 @@ LugliModpackFixes.pins = {
     ["nellis.spawn"] = { mod = "NellisAFB", file = "media/maps/Nellis Air Force Base/spawnpoints.lua", anchor = "burgerflipper = {", lines = 2, accept = { 3019960047 } },
     ["idp.hide"] = { mod = "ItemDetailsPanel", file = "media/lua/client/ItemDetailsPanel/Config/Options.lua", anchor = "options:addTickBox(\"HideVanillaTooltip\",", lines = 1, accept = { 2412763808 } },
     ["idp.defaults"] = { mod = "ItemDetailsPanel", file = "media/lua/client/ItemDetailsPanel/Config/Options.lua", anchor = "M.profileDefaults={}", lines = 2, accept = { 879687011 } },
-    ["idp.render"] = { mod = "ItemDetailsPanel", file = "media/lua/client/ItemDetailsPanel/UI/DetailsPanel.lua", anchor = "local original=ISToolTipInv.render", lines = 47, accept = { 440597012 } },
+    ["idp.render"] = { mod = "ItemDetailsPanel", file = "media/lua/client/ItemDetailsPanel/UI/DetailsPanel.lua", anchor = "local original=ISToolTipInv.render", lines = 47, accept = { 45655113 } },
     ["idp.chamber"] = { mod = "ItemDetailsPanel", file = "media/lua/client/ItemDetailsPanel/Providers/Firearms.lua", anchor = "v.Chamber=nil", lines = 1, accept = { 3450970032 } },
     ["idp.kinds"] = { mod = "ItemDetailsPanel", file = "media/lua/client/ItemDetailsPanel/API.lua", anchor = "local kinds={label=true,keyvalue=true,progress=true,", lines = 1, accept = { 1069700221 } },
     ["idp.equipment"] = { mod = "ItemDetailsPanel", file = "media/lua/client/ItemDetailsPanel/Providers/Equipment.lua", anchor = "function M.addEquipmentValues(item,v)", lines = 1, accept = { 729404686 } },
