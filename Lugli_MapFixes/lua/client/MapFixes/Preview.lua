@@ -4,8 +4,8 @@
 -- The engine draws spawn-select pyramids in reverse order of adding: added first, drawn on top.
 -- With no vanilla image listed (a server without Muldraugh), vanilla falls back to vector data; when
 -- every listed map has a preview they replace that view, so each still shows as a paper map.
--- A preview shows for every map in this world's Map=, not only those listed: Road to Bedford and Atlas
--- ship no spawnpoints.lua, so they are never a spawn region, but their land is in the world.
+-- A preview shows for every map in this world's Map=, not only those listed: Atlas ships no
+-- spawnpoints.lua, so it is never a spawn region, but its land is in the world.
 local M = LugliMapFixes
 M.previews = M.previews or {}
 M.previewOrder = M.previewOrder or {}

@@ -9,7 +9,7 @@ no lot, loot, zone or save is touched, so it can be added to or removed from a s
 
 - **World map and minimap.** Each supported map is redrawn from its own lots: roads, buildings
   coloured by room type, parks, forest and water. Most roads that stopped at a cell edge or a map
-  border now continue across it, and misdrawn road shapes (the wedges across Dirkerdam and Camden) are cut
+  border now continue across it, and misdrawn road shapes (the wedges across Dirkerdam) are cut
   back to the carriageway. Zoomed out, the game draws every map's forest image at once, so
   vanilla's woods used to show through a map's towns and fields wherever it replaced vanilla land;
   a clearing layer now repaints those squares. Like vanilla's, the minimap draws no forest. The
@@ -40,18 +40,16 @@ no lot, loot, zone or save is touched, so it can be added to or removed from a s
 | Map | Author |
 |---|---|
 | [Dirkerdam Integrated B42](https://steamcommunity.com/sharedfiles/filedetails/?id=3818766091) | Byceicle |
-| [Camden County Relocated](https://steamcommunity.com/sharedfiles/filedetails/?id=3840538942) | Midgar |
 | [Raven Creek B42](https://steamcommunity.com/sharedfiles/filedetails/?id=3484263516) | BuchoJefe |
 | [Fort Benning B42](https://steamcommunity.com/sharedfiles/filedetails/?id=3490580478) | BuchoJefe |
 | [Fort Waterfront B42](https://steamcommunity.com/sharedfiles/filedetails/?id=3486814612) | BuchoJefe |
 | [Nellis Air Force Base](https://steamcommunity.com/sharedfiles/filedetails/?id=3783433804) | antony |
 | [Atlas Underground Complex](https://steamcommunity.com/sharedfiles/filedetails/?id=3717208771) | SD JUAN |
-| [Fort Knox](https://steamcommunity.com/sharedfiles/filedetails/?id=3840538850) | Midgar |
-| [Bedford Falls](https://steamcommunity.com/sharedfiles/filedetails/?id=3840538889) | Midgar |
-| [Road to Bedford](https://steamcommunity.com/sharedfiles/filedetails/?id=3840538893) | Midgar |
-| [Lake Cumberland](https://steamcommunity.com/sharedfiles/filedetails/?id=3840538895) | Midgar |
-| [Kingsmouth North](https://steamcommunity.com/sharedfiles/filedetails/?id=3840538926) | Midgar |
 | [Maplewood](https://steamcommunity.com/sharedfiles/filedetails/?id=3644794945) | Kyber |
+
+**Removed (December 2026).** Midgar's Arcadia maps (Camden County Relocated, Fort Knox, Bedford
+Falls, Road to Bedford, Lake Cumberland and Kingsmouth North) were taken off the Workshop by Steam,
+so this mod no longer covers them. A world that still lists one of them gets the author's own drawing.
 
 All credit for the maps goes to their authors. This is an unofficial add-on, not made or
 endorsed by them; every file it ships is derived from the maps' own files.
@@ -61,11 +59,11 @@ endorsed by them; every file it ships is derived from the maps' own files.
 No hard dependencies. Every part is tied to its map's mod and installs only when that mod is
 active, so any subset of the maps works; maps not on the list keep their own drawing.
 
-- **Old Dirkerdam Map Fix.** This mod replaces it. While it is active, Dirkerdam's world map and
+- **Old Dirkerdam Map Fix** (no longer on the Workshop). This mod replaces it. While it is active, Dirkerdam's world map and
   minimap data are left to it (the part reports `skipped`), so the two never mix.
 - **A map's mod active but its folder not in `Map=`.** Its labels and previews stay out.
-- **Maps with no spawn points of their own** (Road to Bedford, Atlas Underground Complex) are not
-  in the spawn list, by their own design, but their previews still draw on the spawn screen.
+- **Maps with no spawn points of their own** (Atlas Underground Complex) are not in the spawn
+  list, by their own design, but their previews still draw on the spawn screen.
 - **A spawn screen without Muldraugh** (a server whose `Map=` leaves vanilla out). The previews
   replace the game's vector view only when every listed map has one; otherwise the vector view
   stays, so an unknown map is still drawn.

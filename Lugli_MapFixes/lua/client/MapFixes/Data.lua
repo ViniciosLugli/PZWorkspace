@@ -1,6 +1,6 @@
 -- World map and minimap: a map's folder loads our generated data and images in place of its own.
 -- Installed at OnGameBoot, after every mod's file-scope hooks, so it wraps them; a map's own loader
--- (Camden's ArcadiaNativeForestData) then sees our folder name and stays out. A hook another mod adds
+-- then sees our folder name and stays out. A hook another mod adds
 -- at OnGameBoot from client/ lands after ours and wraps it, which is why a map's `dataBy` fix yields.
 -- Below the Lua loaders, the map API itself redirects a covered folder's files, for minimaps that
 -- replace ISMiniMap.InitPlayer and load each folder themselves (TwisTonFire Minimap).
@@ -83,8 +83,8 @@ local function hookStyle()
     end
 end
 
--- Kept beside the API redirect: Camden's loader rebuilds the vanilla minimap inside InitPlayer from
--- the folder names, and only with ours does it stay out (no forest on the minimap, as in vanilla).
+-- Kept beside the API redirect: a loader that wraps InitPlayer and rebuilds the minimap from the
+-- folder names sees ours, and the minimap keeps our data if the API redirect could not install.
 local function hookMiniMap()
     local original = ISMiniMap.InitPlayer
     ISMiniMap.InitPlayer = function(...)

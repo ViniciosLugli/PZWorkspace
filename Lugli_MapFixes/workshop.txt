@@ -1,6 +1,6 @@
 version=1
 title=Lugli - Map Fixes & Alignment
-description=A cleaner world map, minimap and spawn screen for popular Build 42 map mods. Most roads that stopped at a cell edge or between two maps now carry on, the broken road shapes that cut wedges across Dirkerdam and Camden are gone, every map gets its own paper map on the spawn screen, and towns the map never named get their name.
+description=A cleaner world map, minimap and spawn screen for popular Build 42 map mods. Most roads that stopped at a cell edge or between two maps now carry on, the broken road shapes that cut wedges across Dirkerdam are gone, every map gets its own paper map on the spawn screen, and towns the map never named get their name.
 description=
 description=It only changes how the maps are drawn and presented: the world map, the minimap, and each map's name and text on the spawn screen. No buildings, loot, zones or saves are touched, so you can add or remove it at any time.
 description=
@@ -25,20 +25,20 @@ description=[hr][/hr]
 description=[h1]Maps[/h1]
 description=[list]
 description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3818766091]Dirkerdam Integrated B42[/url] by Byceicle, with its town names added
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840538942]Camden County Relocated[/url] by Midgar
 description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3484263516]Raven Creek B42[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3490580478]Fort Benning B42[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3486814612]Fort Waterfront B42[/url] by BuchoJefe
 description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3783433804]Nellis Air Force Base[/url] by antony, with its names added
 description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3717208771]Atlas Underground Complex[/url] by SD JUAN, with its names added
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840538850]Fort Knox[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840538889]Bedford Falls[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840538893]Road to Bedford[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840538895]Lake Cumberland[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3840538926]Kingsmouth North[/url] by Midgar
 description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3644794945]Maplewood[/url] by Kyber
 description=[/list]
+description=[b]Removed:[/b] Midgar's Arcadia maps (Camden County Relocated, Fort Knox, Bedford Falls, Road to Bedford, Lake Cumberland and Kingsmouth North) were taken off the Workshop by Steam in December 2026, so this mod no longer covers them. With one of them still on your list, it keeps the author's own drawing.
+description=
 description=All credit for the maps goes to their authors. This is an unofficial add-on: it is not made or endorsed by them, and it only redraws their maps from the maps' own files.
 description=
 description=[hr][/hr]
 description=[h1]Compatibility[/h1]
 description=[list]
 description=[*][b]Any mix of maps:[/b] use it with all of them or only a few. A map you do not have is skipped, and maps not on the list keep their own look.
-description=[*][b]Old [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3821109144]Dirkerdam Map Fix[/url]:[/b] this replaces it. If you still have it, turn it off: while it is on, Dirkerdam keeps that fix's drawing.
+description=[*][b]Old Dirkerdam Map Fix[/b] (no longer on the Workshop): this replaces it. If you still have it, turn it off: while it is on, Dirkerdam keeps that fix's drawing.
 description=[*][b]Multiplayer:[/b] works. Add it to the server's mod list like any other mod; it changes nothing on the server itself.
 description=[*][b]Replacement minimaps:[/b] minimap mods that load the maps themselves (such as TwisTonFire Minimap) show the fixed drawing too.
 description=[*][b]Languages:[/b] the spawn screen text and town labels are in English, Chinese, French, German, Japanese, Korean, Polish, Portuguese (Brazil), Russian and Spanish (Spain, Mexico, Chile, Argentina).
