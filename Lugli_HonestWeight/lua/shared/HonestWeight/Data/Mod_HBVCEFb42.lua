@@ -2,7 +2,7 @@
 -- Source HBVCEFb42: 26 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "HBVCEFb42", mod = "HBVCEFb42", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "HBVCEFb42", mod = "HBVCEFb42", version = "6f49e650a94f", rows = {
 "HBVCEF.10x25_Casing",0.01,0.01,0.005,0,-1,-1,-1,0,-1,0.01,0,
 "HBVCEF.12Gauge_Hull_Green",0.05,0.05,0.009,0,-1,-1,-1,0,-1,0.05,0,
 "HBVCEF.12Gauge_Hull_Red",0.05,0.05,0.009,0,-1,-1,-1,0,-1,0.05,0,

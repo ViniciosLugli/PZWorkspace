@@ -2,7 +2,7 @@
 -- Source 70fordEscort: 27 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "70fordEscort", mod = "70fordEscort", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "70fordEscort", mod = "70fordEscort", version = "6f49e650a94f", rows = {
 "Base.70fordEscortBullbar",12,12,12,0,-1,-1,-1,2,-1,12,0,
 "Base.70fordEscortBumperFront0",6,6,9,0,-1,-1,-1,2,-1,6,0,
 "Base.70fordEscortBumperRear",8,8,7,0,-1,-1,-1,2,-1,8,0,

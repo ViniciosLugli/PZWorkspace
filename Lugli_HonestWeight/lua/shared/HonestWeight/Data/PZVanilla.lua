@@ -2,7 +2,7 @@
 -- Source pz-vanilla: 4428 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "pz-vanilla", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "pz-vanilla", version = "6f49e650a94f", rows = {
 "Base.3030Box",0.6,1,0.555,0,-1,-1,-1,0,-1,0.6,0,
 "Base.3030Bullets",0.05,0.05,0.026,0,-1,-1,-1,0,-1,0.05,0,
 "Base.3030Carton",6,12,6.81,0,-1,-1,-1,0,-1,6,0,

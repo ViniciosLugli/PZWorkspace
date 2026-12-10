@@ -2,7 +2,7 @@
 -- Source VanillaFoodsExpanded: 2503 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "VanillaFoodsExpanded", mod = "VanillaFoodsExpanded", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "VanillaFoodsExpanded", mod = "VanillaFoodsExpanded", version = "6f49e650a94f", rows = {
 "Base.VFXAdmiralChompBowlEvolved",0.8,0.8,0.47,0,-1,-1,-1,0,-1,0.8,0,
 "Base.VFXArborioRicePotEvolved",3,3,2.1,0,-1,-1,-1,0,-1,3,0,
 "Base.VFXArborioRicePotForgedEvolved",3,3,2.1,0,-1,-1,-1,0,-1,3,0,

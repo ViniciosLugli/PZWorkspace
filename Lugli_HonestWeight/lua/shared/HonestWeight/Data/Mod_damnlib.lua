@@ -2,7 +2,7 @@
 -- Source damnlib: 226 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "damnlib", mod = "damnlib", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "damnlib", mod = "damnlib", version = "6f49e650a94f", rows = {
 "Base.3rdGenChevyCKseriesBackSideWindow2",6,6,2.1,0,-1,-1,-1,2,-1,6,0,
 "Base.3rdGenChevyCKseriesBumperFront0",8,8,22,0,-1,-1,-1,2,-1,8,0,
 "Base.3rdGenChevyCKseriesBumperFront1",8.5,8.5,22,0,-1,-1,-1,2,-1,8.5,0,

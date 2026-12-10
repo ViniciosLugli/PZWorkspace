@@ -2,7 +2,7 @@
 -- Source GoMExtensionGunsOfTienPost93: 178 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "GoMExtensionGunsOfTienPost93", mod = "GoMExtensionGunsOfTienPost93", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "GoMExtensionGunsOfTienPost93", mod = "GoMExtensionGunsOfTienPost93", version = "6f49e650a94f", rows = {
 "GunsOfTienPost93.12Gauge_Box_DragonsBreath",0.698,0.775,1.08,0,-1,-1,-1,0,-1,0.698,0,
 "GunsOfTienPost93.12Gauge_Carton_DragonsBreath",6.701,9.3,13.21,0,-1,-1,-1,0,-1,6.701,0,
 "GunsOfTienPost93.12Gauge_Crate_DragonsBreath",21.443,34.133,53.84,0,-1,-1,-1,0,-1,21.443,0,

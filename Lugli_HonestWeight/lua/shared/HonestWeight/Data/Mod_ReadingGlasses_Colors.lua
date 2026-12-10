@@ -2,6 +2,6 @@
 -- Source ReadingGlasses+Colors: 1 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "ReadingGlasses+Colors", mod = "ReadingGlasses+Colors", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "ReadingGlasses+Colors", mod = "ReadingGlasses+Colors", version = "6f49e650a94f", rows = {
 "Base.Glasses_Reading_+",0.1,0.1,0.02,0,-1,-1,-1,0,-1,0.1,0,
 } })

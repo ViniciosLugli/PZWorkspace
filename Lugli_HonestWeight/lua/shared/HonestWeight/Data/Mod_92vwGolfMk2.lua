@@ -2,7 +2,7 @@
 -- Source 92vwGolfMk2: 32 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "92vwGolfMk2", mod = "92vwGolfMk2", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "92vwGolfMk2", mod = "92vwGolfMk2", version = "6f49e650a94f", rows = {
 "Base.87vwGolfMk2BumperFront0",6,6,9,0,-1,-1,-1,2,-1,6,0,
 "Base.87vwGolfMk2BumperRear0",6,6,7,0,-1,-1,-1,2,-1,6,0,
 "Base.91vwGolfMk2BumperFront2",16,16,14,0,-1,-1,-1,2,-1,16,0,

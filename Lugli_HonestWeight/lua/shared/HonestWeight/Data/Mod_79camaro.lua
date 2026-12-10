@@ -2,7 +2,7 @@
 -- Source 79camaro: 27 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "79camaro", mod = "79camaro", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "79camaro", mod = "79camaro", version = "6f49e650a94f", rows = {
 "Base.79camaroAPBumperFrontC",20,20,17,0,-1,-1,-1,2,-1,20,0,
 "Base.79camaroAPEngineDoor3",7.6,7.6,13,0,-1,-1,-1,2,-1,7.6,0,
 "Base.79camaroAPRoofrack3",15,15,12,0,-1,-1,-1,2,-1,15,0,

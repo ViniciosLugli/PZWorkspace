@@ -2,7 +2,7 @@
 -- Source 87chevySuburban: 17 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "87chevySuburban", mod = "87chevySuburban", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "87chevySuburban", mod = "87chevySuburban", version = "6f49e650a94f", rows = {
 "Base.87chevySuburbanBackWindowArmor",9,9,4.7,0,-1,-1,-1,2,-1,9,0,
 "Base.87chevySuburbanBullbarFrontB",15,15,24,0,-1,-1,-1,2,-1,15,0,
 "Base.87chevySuburbanEngineDoor2",13,13,18,0,-1,-1,-1,2,-1,13,0,

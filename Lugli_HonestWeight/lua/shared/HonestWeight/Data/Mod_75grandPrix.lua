@@ -2,7 +2,7 @@
 -- Source 75grandPrix: 22 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "75grandPrix", mod = "75grandPrix", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "75grandPrix", mod = "75grandPrix", version = "6f49e650a94f", rows = {
 "Base.75grandPrixBullbar",14,14,20,0,-1,-1,-1,2,-1,14,0,
 "Base.75grandPrixBumperFront",10,10,22,0,-1,-1,-1,2,-1,10,0,
 "Base.75grandPrixBumperFrontA",15,15,25,0,-1,-1,-1,2,-1,15,0,

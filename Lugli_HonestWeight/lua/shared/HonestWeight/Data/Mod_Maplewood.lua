@@ -2,6 +2,6 @@
 -- Source Maplewood: 1 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "Maplewood", mod = "Maplewood", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "Maplewood", mod = "Maplewood", version = "6f49e650a94f", rows = {
 "Base.MaplewoodMap",0.2,0.2,0.03,0,-1,-1,-1,0,-1,0.2,0,
 } })

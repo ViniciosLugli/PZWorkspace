@@ -2,7 +2,7 @@
 -- Source 86fordE150: 51 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "86fordE150", mod = "86fordE150", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "86fordE150", mod = "86fordE150", version = "6f49e650a94f", rows = {
 "Base.E150CarFrontDoor2",10,10,22,0,-1,-1,-1,2,-1,10,0,
 "Base.E150CarSeat2",15,15,25,0,-1,-1,-1,2,-1,15,0,
 "Base.E150CarSlideDoor2",15,15,30,0,-1,-1,-1,2,-1,15,0,

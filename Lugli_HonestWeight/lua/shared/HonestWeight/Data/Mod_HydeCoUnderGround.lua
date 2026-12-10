@@ -2,7 +2,7 @@
 -- Source HydeCoUnderGround: 186 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "HydeCoUnderGround", mod = "HydeCoUnderGround", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "HydeCoUnderGround", mod = "HydeCoUnderGround", version = "6f49e650a94f", rows = {
 "HydeCoUnderGround.AlbinoAligatorGar",0.4,0.4,10,0,-1,-1,-1,0,-1,0.4,0,
 "HydeCoUnderGround.AlbinoBlackCrappie",0.4,0.4,0.3,0,-1,-1,-1,0,-1,0.4,0,
 "HydeCoUnderGround.AlbinoBlueCatfish",0.4,0.4,5,0,-1,-1,-1,0,-1,0.4,0,

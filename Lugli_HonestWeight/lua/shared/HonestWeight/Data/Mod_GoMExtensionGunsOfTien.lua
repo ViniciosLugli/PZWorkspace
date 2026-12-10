@@ -2,7 +2,7 @@
 -- Source GoMExtensionGunsOfTien: 321 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "GoMExtensionGunsOfTien", mod = "GoMExtensionGunsOfTien", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "GoMExtensionGunsOfTien", mod = "GoMExtensionGunsOfTien", version = "6f49e650a94f", rows = {
 "GunsOfTien.12Gauge_Box_Birdshot",0.698,0.775,1.08,0,-1,-1,-1,0,-1,0.698,0,
 "GunsOfTien.12Gauge_Box_Flechette",0.698,0.775,1.08,0,-1,-1,-1,0,-1,0.698,0,
 "GunsOfTien.12Gauge_Carton_Birdshot",6.701,9.3,13.21,0,-1,-1,-1,0,-1,6.701,0,

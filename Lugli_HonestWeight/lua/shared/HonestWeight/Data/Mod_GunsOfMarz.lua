@@ -2,7 +2,7 @@
 -- Source GunsOfMarz: 309 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "GunsOfMarz", mod = "GunsOfMarz", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "GunsOfMarz", mod = "GunsOfMarz", version = "6f49e650a94f", rows = {
 "MarzGuns.12GMagazine20_AA12",0.3,0.3,0.85,0,-1,-1,-1,0,0.3,0.3,0,
 "MarzGuns.12GMagazine8_AA12",0.2,0.2,0.4,0,-1,-1,-1,0,0.2,0.2,0,
 "MarzGuns.12Gauge_Box_Buckshot",0.698,0.775,1.08,0,-1,-1,-1,0,-1,0.698,0,

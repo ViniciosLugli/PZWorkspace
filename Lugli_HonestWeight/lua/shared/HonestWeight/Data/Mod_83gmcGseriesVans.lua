@@ -2,7 +2,7 @@
 -- Source 83gmcGseriesVans: 19 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "83gmcGseriesVans", mod = "83gmcGseriesVans", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "83gmcGseriesVans", mod = "83gmcGseriesVans", version = "6f49e650a94f", rows = {
 "Base.83gmcGseriesVansBullbarA",8,8,24,0,-1,-1,-1,2,-1,8,0,
 "Base.83gmcGseriesVansEngineDoor2",10,10,18,0,-1,-1,-1,2,-1,10,0,
 "Base.83gmcGseriesVansFrontBumper0",8,8,22,0,-1,-1,-1,2,-1,8,0,

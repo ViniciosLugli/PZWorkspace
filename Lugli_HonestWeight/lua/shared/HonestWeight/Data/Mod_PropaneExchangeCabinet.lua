@@ -2,6 +2,6 @@
 -- Source PropaneExchangeCabinet: 1 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "PropaneExchangeCabinet", mod = "PropaneExchangeCabinet", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "PropaneExchangeCabinet", mod = "PropaneExchangeCabinet", version = "6f49e650a94f", rows = {
 "PropaneExchangeCabinet.WelderSpecialPropaneCabinet",0.5,0.5,0.2,0,-1,-1,-1,0,-1,0.5,0,
 } })

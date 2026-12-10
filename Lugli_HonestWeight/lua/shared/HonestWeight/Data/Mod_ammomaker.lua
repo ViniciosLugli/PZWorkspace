@@ -2,7 +2,7 @@
 -- Source ammomaker: 171 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "ammomaker", mod = "ammomaker", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "ammomaker", mod = "ammomaker", version = "6f49e650a94f", rows = {
 "ammomaker.ammomaker_BagCasingsBottleneckLOld",0.3,0.65,1.385,0,-1,-1,-1,0,-1,0.3,0,
 "ammomaker.ammomaker_BagCasingsBottleneckMOld",0.15,0.35,0.31,0,-1,-1,-1,0,-1,0.15,0,
 "ammomaker.ammomaker_BagCasingsBottleneckMRimOld",0.18,0.375,0.285,0,-1,-1,-1,0,-1,0.18,0,

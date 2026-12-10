@@ -2,7 +2,7 @@
 -- Source 82oshkoshM911: 25 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "82oshkoshM911", mod = "82oshkoshM911", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "82oshkoshM911", mod = "82oshkoshM911", version = "6f49e650a94f", rows = {
 "Base.HoodieDOWN_OshkoshBlack",1,1,0.6,0,-1,-1,-1,0,-1,1,0,
 "Base.HoodieDOWN_OshkoshGray",1,1,0.6,0,-1,-1,-1,0,-1,1,0,
 "Base.HoodieUP_OshkoshBlack",1,1,0.6,0,-1,-1,-1,0,-1,1,0,

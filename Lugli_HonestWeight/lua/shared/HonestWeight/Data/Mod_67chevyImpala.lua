@@ -2,7 +2,7 @@
 -- Source 67chevyImpala: 20 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "67chevyImpala", mod = "67chevyImpala", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "67chevyImpala", mod = "67chevyImpala", version = "6f49e650a94f", rows = {
 "Base.67chevyImpalaBullbarFrontA",10,10,20,0,-1,-1,-1,2,-1,10,0,
 "Base.67chevyImpalaBumperFront0",8,8,22,0,-1,-1,-1,2,-1,8,0,
 "Base.67chevyImpalaBumperFrontA",12,12,25,0,-1,-1,-1,2,-1,12,0,

@@ -2,7 +2,7 @@
 -- Source Lugli_EmergencyLights: 24 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "Lugli_EmergencyLights", mod = "Lugli_EmergencyLights", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "Lugli_EmergencyLights", mod = "Lugli_EmergencyLights", version = "6f49e650a94f", rows = {
 "LugliEmergencyLights.ChemLight_Cyan",0.1,0.1,0.025,0,-1,-1,-1,0,-1,0.1,0,
 "LugliEmergencyLights.ChemLight_Cyan_Lit",0.1,0.1,0.025,0,-1,-1,-1,0,-1,0.1,0,
 "LugliEmergencyLights.ChemLight_Green",0.1,0.1,0.025,0,-1,-1,-1,0,-1,0.1,0,

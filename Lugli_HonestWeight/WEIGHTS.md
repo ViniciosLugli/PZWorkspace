@@ -1,6 +1,6 @@
 # Lugli - Honest Weight: every weight it changes
 
-12,777 items across the base game and 162 mods. Each source has its own table; open one and use your browser's find to look an item up by name or ID. Items from mods not listed here keep their own weight.
+12,776 items across the base game and 161 mods. Each source has its own table; open one and use your browser's find to look an item up by name or ID. Items from mods not listed here keep their own weight.
 
 **Game** is the weight without Honest Weight. **Honest** is the weight at the default options (Realism 100%, Bulk floor Normal, Scale 1.5), in the game's own units. A container that holds a liquid or is used up shows its empty weight in brackets.
 
@@ -103,7 +103,6 @@
 | [\[B42\] Survival](https://steamcommunity.com/sharedfiles/filedetails/?id=3402516345) | 14 | [weights/Mod_B42Survival.md](weights/Mod_B42Survival.md) |
 | [\[B42\] Tactical Sheaths Reborn \[42.13\]](https://steamcommunity.com/sharedfiles/filedetails/?id=3569158406) | 39 | [weights/Mod_TacticalSheathsReborn.md](weights/Mod_TacticalSheathsReborn.md) |
 | [Badlands Power](https://steamcommunity.com/sharedfiles/filedetails/?id=3804093735) | 5 | [weights/Mod_BadlandsPower.md](weights/Mod_BadlandsPower.md) |
-| [Bedford Falls B42 Private](https://steamcommunity.com/sharedfiles/filedetails/?id=3840538889) | 1 | [weights/Mod_ARC_BedfordFalls_B42.md](weights/Mod_ARC_BedfordFalls_B42.md) |
 | [Bushcraft Gear - Rare Weapons](https://steamcommunity.com/sharedfiles/filedetails/?id=2432621382) | 4 | [weights/Mod_BCGRareWeapons.md](weights/Mod_BCGRareWeapons.md) |
 | [Bushcraft Gear - Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=2423906082) | 15 | [weights/Mod_BCGTools.md](weights/Mod_BCGTools.md) |
 | [Campers!](https://steamcommunity.com/sharedfiles/filedetails/?id=3670064951) | 31 | [weights/Mod_KI5campers.md](weights/Mod_KI5campers.md) |

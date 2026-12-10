@@ -2,7 +2,7 @@
 -- Source 70chevelle: 36 row(s).
 LugliHonestWeight = LugliHonestWeight or {}
 LugliHonestWeight.data = LugliHonestWeight.data or {}
-table.insert(LugliHonestWeight.data, { id = "70chevelle", mod = "70chevelle", version = "880f85a66ee4", rows = {
+table.insert(LugliHonestWeight.data, { id = "70chevelle", mod = "70chevelle", version = "6f49e650a94f", rows = {
 "Base.70chevelle454EngineDoor3",8,8,13,0,-1,-1,-1,2,-1,8,0,
 "Base.70chevelleBullbarFrontA",13,13,17,0,-1,-1,-1,2,-1,13,0,
 "Base.70chevelleBumperFront0",6,6,13,0,-1,-1,-1,2,-1,6,0,
