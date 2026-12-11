@@ -1,6 +1,6 @@
 --[[
     DoorPick (server)
-    The authority's ear for the Locksmith's door pick: its own module on OnClientCommand, so
+    The authority's ear for the door pick: its own module on OnClientCommand, so
     World.lua never routes it, and the sweep of claims left behind. The answer itself is
     shared/Doors.lua's, which single player's client calls directly.
 ]]

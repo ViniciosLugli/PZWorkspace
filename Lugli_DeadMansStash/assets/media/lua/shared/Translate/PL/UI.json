@@ -57,7 +57,7 @@
     "UI_LugliDMS_Wears": "Za wysoko podbity bolec zużywa wytrych.",
     "UI_LugliDMS_Wrecks": "Niszczy skrzynię: potem nie da się jej zabrać.",
     "UI_trait_LugliDMS_Locksmith": "Ślusarz",
-    "UI_trait_LugliDMS_LocksmithDesc": "Otwiera zamknięte drzwi i zamki skrytek spinaczem lub śrubokrętem, szybciej i z mniejszą liczbą bolców, a przez stetoskop lepiej słyszy tarczę sejfu.",
+    "UI_trait_LugliDMS_LocksmithDesc": "Otwiera zamknięte drzwi i zamki skrytek spinaczem lub śrubokrętem, szybciej niż włamywacz i z mniejszą liczbą bolców, a przez stetoskop lepiej słyszy tarczę sejfu.",
     "UI_LugliDMS_Keypad_Title_dialsafe": "Sejf z pokrętłem",
     "UI_LugliDMS_Keypad_Title_keypadsafe": "Sejf z klawiaturą",
     "UI_LugliDMS_Keypad_Prompt_keypadsafe": "Wpisz czterocyfrowy kod i naciśnij OK.",

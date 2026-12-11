@@ -57,7 +57,7 @@
     "UI_LugliDMS_Wears": "销钉顶过头会磨损开锁器。",
     "UI_LugliDMS_Wrecks": "会毁坏箱子：之后无法搬走。",
     "UI_trait_LugliDMS_Locksmith": "锁匠",
-    "UI_trait_LugliDMS_LocksmithDesc": "能用回形针或螺丝刀撬开上锁的门和藏物箱的锁,速度更快,要拨的销钉也更少;用听诊器听保险柜转盘也更清楚。",
+    "UI_trait_LugliDMS_LocksmithDesc": "能用回形针或螺丝刀撬开上锁的门和藏物箱的锁,比窃贼更快,要拨的销钉也更少;用听诊器听保险柜转盘也更清楚。",
     "UI_LugliDMS_Keypad_Title_dialsafe": "转盘保险箱",
     "UI_LugliDMS_Keypad_Title_keypadsafe": "电子密码保险箱",
     "UI_LugliDMS_Keypad_Prompt_keypadsafe": "输入四位数密码,然后按OK。",

@@ -57,7 +57,7 @@
     "UI_LugliDMS_Wears": "ピンを押し上げすぎるとピッキングツールが摩耗する。",
     "UI_LugliDMS_Wrecks": "箱を壊す：あとで持ち運べなくなる。",
     "UI_trait_LugliDMS_Locksmith": "鍵師",
-    "UI_trait_LugliDMS_LocksmithDesc": "クリップやスクリュードライバーで施錠されたドアや隠し箱の錠を素早くピッキングでき、合わせるピンも少ない。聴診器で金庫のダイヤルもよく聞き取れる。",
+    "UI_trait_LugliDMS_LocksmithDesc": "クリップやスクリュードライバーで施錠されたドアや隠し箱の錠を泥棒より素早くピッキングでき、合わせるピンも少ない。聴診器で金庫のダイヤルもよく聞き取れる。",
     "UI_LugliDMS_Keypad_Title_dialsafe": "ダイヤル式金庫",
     "UI_LugliDMS_Keypad_Title_keypadsafe": "テンキー式金庫",
     "UI_LugliDMS_Keypad_Prompt_keypadsafe": "4桁の暗証番号を入力して、OKを押す。",

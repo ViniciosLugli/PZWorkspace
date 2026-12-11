@@ -73,4 +73,22 @@ module LugliDMS
 		WorldStaticModel = Notepad,
 		ReadType = newspaper,
 	}
+
+	/* Reading it teaches LugliDMS_Lockpicking, a marker no craft recipe uses: Gates.canPick lets
+	 * its reader pick stash locks and doors, as a Burglar does. Found only when Neat Lockpicking,
+	 * whose own magazine teaches the same, is off (server/Magazine.lua). Vanilla's magazine shape. */
+	item LockpickingMag
+	{
+		DisplayCategory = RecipeResource,
+		ItemType = base:literature,
+		DisplayName = Magazine: Picking Locks,
+		Icon = LugliDMS_LockpickingMag,
+		Weight = 0.5,
+		BoredomChange = -20,
+		StressChange = -15,
+		LearnedRecipes = LugliDMS_Lockpicking,
+		StaticModel = Magazine,
+		WorldStaticModel = MagazineGround,
+		Tags = base:magazine,
+	}
 }

@@ -25,6 +25,11 @@ do
 
     -- The mod's own trait, granted by its trait registry.
     M.LOCKSMITH_TRAIT = "lugli_dms:dms_locksmith"
+    -- What a lockpicking magazine teaches: this mod's own (LugliDMS.LockpickingMag, a marker no
+    -- craft recipe uses) or Neat Lockpicking's, whose recipe Neat itself takes as knowing how
+    -- (NeatLockpick_Chances.canLockpick).
+    M.PICK_RECIPE = "LugliDMS_Lockpicking"
+    M.NEAT_PICK_RECIPE = "NeatLockpick_CreateLockpick"
 
     -- The safes' refusals, which the route table names.
     M.REASON_LOCKED_OUT = "IGUI_LugliDMS_LockedOut"
@@ -53,7 +58,8 @@ do
     -- wear: World damages the tool. A cleared session always opens: nothing is rolled. knack:
     -- how practised the hands are, base + step * (perk - from) capped at max, which only eases
     -- the game (playOf: fewer pins, wider bands). A key route takes no tool.
-    -- traits: any one of them is required; maxTier and minPerk bound who and what it opens.
+    -- traits: any one of them is required, or any of recipes read; maxTier and minPerk bound who
+    -- and what it opens.
     -- wrecks: the route tears the box open, so it can never be carried away after (Carry.lua);
     -- every other route undoes or breaks only the lock.
     -- spends: by item full type, what a session with a failed round (an overset pin) does to the
@@ -86,7 +92,7 @@ do
             tools = { "SCREWDRIVER" },
             spends = { ["Base.Paperclip"] = "use", ["NeatLockpicking.HandmadeLockpick"] = "use",
                        ["NeatLockpicking.Lockpick"] = "wear" },
-            traits = { "BURGLAR", M.LOCKSMITH_TRAIT },
+            traits = { "BURGLAR", M.LOCKSMITH_TRAIT }, recipes = { M.PICK_RECIPE, M.NEAT_PICK_RECIPE },
             knack = { perk = "Nimble", base = 0.30, from = 0, step = 0.07, max = 0.9,
                 perks = { Lockpicking = 0.05 }, tools = { ["NeatLockpicking.Lockpick"] = 0.10 } },
             xp = { perk = "Nimble", amount = 4 },
@@ -366,6 +372,26 @@ do
         end
         return false
     end
+
+    --- Read, not merely visible: isRecipeKnown answers yes for everybody under the sandbox's
+    --- "see unlearned recipes", isRecipeActuallyKnown ignores it (IsoGameCharacter.java:11783).
+    local function knowsAnyRecipe(player, names)
+        if names == nil then return false end
+        for i = 1, #names do
+            local ok, v = pcall(function() return player:isRecipeActuallyKnown(names[i]) end)
+            if ok and v == true then return true end
+        end
+        return false
+    end
+
+    --- Whether this player may take a route that names who: no traits, a listed trait, or a
+    --- listed recipe read.
+    local function qualifies(player, def)
+        return def.traits == nil or hasAnyTrait(player, def.traits) or knowsAnyRecipe(player, def.recipes)
+    end
+
+    --- Who may pick a lock, a box's or a door's (Doors.lua).
+    function M.canPick(player) return qualifies(player, M.ROUTES.pick) end
 
     local function isProfession(player, name)
         if CharacterProfession == nil or CharacterProfession[name] == nil then return false end
@@ -889,7 +915,7 @@ do
             if def.unpowered and powered then return refuse(routeId, M.REASON_HAS_POWER) end
         end
         if def.hears and hasTrait(player, "DEAF") then return refuse(routeId, M.REASON_DEAF) end
-        if def.traits ~= nil and not hasAnyTrait(player, def.traits) then return refuse(routeId, M.REASON_NEEDS_TRAIT) end
+        if not qualifies(player, def) then return refuse(routeId, M.REASON_NEEDS_TRAIT) end
         if def.maxTier ~= nil and not (type(md.tier) == "number" and md.tier <= def.maxTier) then
             return refuse(routeId, M.REASON_TOO_STURDY)
         end
@@ -1131,7 +1157,6 @@ do
     -- Neat Lockpicking opens its own lockpicking to a Burglar or to whoever knows its pick recipe
     -- (NeatLockpick_Chances.canLockpick), so a Locksmith learns the recipe on entering the world.
     -- Without Neat the recipe does not exist and nothing is learned.
-    M.NEAT_PICK_RECIPE = "NeatLockpick_CreateLockpick"
     function M.teachLocksmith(player)
         if player == nil or not hasTrait(player, M.LOCKSMITH_TRAIT) or getScriptManager == nil then return false end
         local okR, recipe = pcall(function()

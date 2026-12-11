@@ -52,7 +52,7 @@ description=
 description=[hr][/hr]
 description=[h1]Skills and traits[/h1]
 description=[list]
-description=[*][b]Burglar[/b] can pick stash locks. The mod's own [b]Locksmith[/b] trait (2 points) goes further: it also picks locked house doors, has fewer pins to set, and listens to a dial better. You can't have both.
+description=[*][b]Burglar[/b] picks stash locks and locked house doors. The mod's own [b]Locksmith[/b] trait (4 points) does the same for any occupation, faster, with fewer pins to set, and listens to a dial better. You can't have both. The Picking Locks magazine, found on book shelves, teaches anyone to pick like a Burglar.
 description=[*][b]Keen Hearing[/b] cracks a dial faster and more easily, [b]Hard of Hearing[/b] slower and with more trouble. Deaf characters can't use a stethoscope, and Illiterate ones can't read safe notes.
 description=[*][b]Electrician[/b] can hotwire a keypad at Electrical 1. [b]Welder[/b] can torch a safe without Welding skill, and each Welding level above 3 burns less of what is inside.
 description=[*][b]Strength and Carpentry[/b] speed up their jobs. [b]Strength, Carpentry and Nimble[/b] make their games easier and gain XP from them.
@@ -63,13 +63,13 @@ description=[list]
 description=[*][b]Multiplayer:[/b] fully supported. Install it on the server and every client. A box in someone else's safehouse opens only where its loot is open to you.
 description=[*][b]Admins[/b] (in single player, a game in debug mode) can set a box or safe down, fill it with a copy of the bag in their hand, check what it will pay out, take its key or code, and remove it again from the right-click menu. On a server, type [b]/dms help[/b] in chat to see the commands.
 description=[*][b]Requires[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3508537032]NeatUI Framework[/url]. Build 42.20 or newer.
-description=[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3783535220]Neat Lockpicking[/url]:[/b] its lockpicks work on stash locks and locked doors, and its Lockpicking skill makes locks easier and grows as you pick.
+description=[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3783535220]Neat Lockpicking[/url]:[/b] its lockpicks work on stash locks and locked doors, its Lockpicking skill makes locks easier and grows as you pick, and its magazine stands in for this mod's.
 description=[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528]Project Viewpoint[/url]:[/b] fully compatible.
 description=[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3782735637]Nick's Moveable Workstations[/url]:[/b] its furniture placement bug on 42.22 is mended.
 description=[*][b]Languages:[/b] English, Brazilian Portuguese, Simplified Chinese, Russian, Spanish (Spain, Mexico, Argentina and Chile), German, French, Polish, Japanese and Korean.
 description=[*][b]Works with existing saves?[/b] Yes, fully supported: stashes appear as you explore.
 description=[*][b]Loot mods:[/b] their items can show up in stashes.
-description=[*][b]Map mods tested:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3484263516]Raven Creek[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3486814612]Fort Waterfront[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3490580478]Fort Benning[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3783433804]Nellis Air Force Base[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3818766091]Dirkerdam Integrated[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829712469]Real USA[/url], Atlas Underground, Maplewood, the Arcadia maps, Big Bear Lake, Constown, Greenleaf, Rabbit Hash and more.
+description=[*][b]Map mods tested:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3484263516]Raven Creek[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3486814612]Fort Waterfront[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3490580478]Fort Benning[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3783433804]Nellis Air Force Base[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3818766091]Dirkerdam Integrated[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829712469]Real USA[/url], Atlas Underground, Maplewood, Big Bear Lake, Constown, Greenleaf, Rabbit Hash and more.
 description=[/list]
 description=Spawn chances, loot, noise, time and safe lockouts are all sandbox options.
 description=

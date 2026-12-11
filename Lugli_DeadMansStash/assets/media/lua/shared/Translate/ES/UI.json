@@ -57,7 +57,7 @@
     "UI_LugliDMS_Wears": "Un perno empujado de más desgasta la ganzúa.",
     "UI_LugliDMS_Wrecks": "Destroza la caja: después no se puede llevar.",
     "UI_trait_LugliDMS_Locksmith": "Cerrajero",
-    "UI_trait_LugliDMS_LocksmithDesc": "Ganzúa puertas cerradas y cerraduras de alijos con un clip o un destornillador, más rápido y con menos pernos que levantar, y oye mejor el dial de una caja fuerte con un estetoscopio.",
+    "UI_trait_LugliDMS_LocksmithDesc": "Ganzúa puertas cerradas y cerraduras de alijos con un clip o un destornillador, más rápido que un ladrón y con menos pernos que levantar, y oye mejor el dial de una caja fuerte con un estetoscopio.",
     "UI_LugliDMS_Keypad_Title_dialsafe": "Caja fuerte de dial",
     "UI_LugliDMS_Keypad_Title_keypadsafe": "Caja fuerte digital",
     "UI_LugliDMS_Keypad_Prompt_keypadsafe": "Escribe el código de cuatro cifras y pulsa OK.",

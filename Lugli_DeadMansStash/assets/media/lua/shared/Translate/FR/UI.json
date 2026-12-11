@@ -57,7 +57,7 @@
     "UI_LugliDMS_Wears": "Une goupille poussée trop loin use le crochet.",
     "UI_LugliDMS_Wrecks": "Abîme la caisse : impossible de l'emporter ensuite.",
     "UI_trait_LugliDMS_Locksmith": "Serrurier",
-    "UI_trait_LugliDMS_LocksmithDesc": "Crochète les portes verrouillées et les serrures des planques avec un trombone ou un tournevis, plus vite et avec moins de goupilles à placer, et entend mieux le cadran d'un coffre au stéthoscope.",
+    "UI_trait_LugliDMS_LocksmithDesc": "Crochète les portes verrouillées et les serrures des planques avec un trombone ou un tournevis, plus vite qu'un cambrioleur et avec moins de goupilles à placer, et entend mieux le cadran d'un coffre au stéthoscope.",
     "UI_LugliDMS_Keypad_Title_dialsafe": "Coffre-fort à molette",
     "UI_LugliDMS_Keypad_Title_keypadsafe": "Coffre-fort à clavier",
     "UI_LugliDMS_Keypad_Prompt_keypadsafe": "Tapez le code à quatre chiffres, puis appuyez sur OK.",

@@ -56,7 +56,7 @@ is heard at that range every few seconds for as long as it lasts.
 | Way in | Tool | Time | Heard up to | What it costs |
 |---|---|---|---|---|
 | Unlock it with a key | its own key | about 1 s | silent | finding the key |
-| Pick the lock | paperclip or screwdriver | about 15 s | 1 tile | Burglar or Locksmith only; an overset pin can cost the paperclip (below) |
+| Pick the lock | paperclip or screwdriver | about 15 s | 1 tile | a Burglar, a Locksmith or a reader of a lockpicking magazine; an overset pin can cost the paperclip (below) |
 | Force the lid | crowbar or pry bar | about 6 s | 9 tiles | tool wear; a few fragile things inside may break |
 | Jimmy the latch | screwdriver | about 30 s | 2 tiles | an Ordinary lockbox only; a better lock is too good to jimmy |
 
@@ -210,13 +210,15 @@ building. Read one the vanilla way, Read Note; nobody can write on them.
   every nail.
 - **Dextrous** hands are quicker and **All Thumbs** slower at prying, pulling nails, picking and
   jimmying.
-- A **Burglar** pries and forces more quietly, and can pick a lock.
-- **Locksmith** is the mod's own trait (cost 2), for locks of every kind:
-  - picks locked doors in the world (house, double and garage doors) with a paperclip or a
-    screwdriver, quietly and without breaking them; a pin pushed too far bends the paperclip;
-  - picks a stash lock without being a Burglar, and picks and jimmies in 80 % of the time;
-  - has fewer pins to set, and listens to a dial better than a Burglar does.
-  Burglar and Locksmith exclude each other.
+- A **Burglar** pries and forces more quietly, and picks stash locks and locked doors in the world
+  (house, double and garage doors) with a paperclip or a screwdriver, quietly and without breaking
+  them; a pin pushed too far bends the paperclip.
+- **Locksmith** is the mod's own trait (cost 4), for any occupation: it picks what a Burglar picks,
+  picks and jimmies in 80 % of the time, has fewer pins to set, and listens to a dial better than a
+  Burglar does. Burglar and Locksmith exclude each other.
+- A **lockpicking magazine** teaches anyone to pick stash locks and doors as a Burglar does, without
+  the Locksmith's speed. With Neat Lockpicking on, its Lockpicking Magazine does it; without it, this
+  mod's *Magazine: Picking Locks* turns up in bookstores, libraries and on living room shelves.
 - **Keen Hearing**, **Hard of Hearing**, **Burglar** and **Locksmith** change how well you listen to a dial
   (the two hearing traits also how fast, and how early and over how wide a window you hear its
   contact while you turn it); a **Deaf** survivor cannot. An **Illiterate** survivor
@@ -317,7 +319,8 @@ With [Neat Lockpicking](https://steamcommunity.com/sharedfiles/filedetails/?id=3
 lockpicks pick stash locks and locked doors, tried before a paperclip: a pin pushed too far uses up a
 handmade lockpick and wears a store one down one condition. A store lockpick and each Lockpicking
 level make the lock easier (fewer pins), and every lock picked trains Lockpicking. A Locksmith learns Neat's
-lockpick recipe, so Neat's own lockpicking opens to it as to a Burglar.
+lockpick recipe, so Neat's own lockpicking opens to it as to a Burglar. Neat's Lockpicking Magazine
+teaches picking here too, so this mod adds no magazine of its own while Neat is on.
 
 Fully compatible with [Project Viewpoint](https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528).
 
@@ -327,9 +330,8 @@ a carried stash box included, comes out with no sprite. This mod mends that call
 order, and that mod's own station repair still runs.
 
 Map mods tested in game, boxes placed in their own buildings: Raven Creek, Fort Waterfront, Fort
-Benning, Nellis Air Force Base, Dirkerdam Integrated, Real USA, Atlas Underground, Maplewood, the
-Arcadia maps (Fort Knox, Bedford Falls, Bedford Road, Lake Cumberland, Kingsmouth North, Camden
-County), Big Bear Lake, Constown, Greenleaf, Rabbit Hash, Louisville Shipping Port, ValuTech Amusement
+Benning, Nellis Air Force Base, Dirkerdam Integrated, Real USA, Atlas Underground, Maplewood,
+Big Bear Lake, Constown, Greenleaf, Rabbit Hash, Louisville Shipping Port, ValuTech Amusement
 Park, West Point Military Tugboat, The Walking Dead Prison and Spencer Estate. Bunker 42 loads cleanly
 but its storerooms are packed wall to wall, so no box finds a spot there. Rooms a map mod misnames
 (`stroge`, `polistorage`, `gunshop` and the like) hide boxes as the room they stand for. Other

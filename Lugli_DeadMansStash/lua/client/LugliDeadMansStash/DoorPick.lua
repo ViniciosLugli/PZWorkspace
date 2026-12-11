@@ -1,11 +1,10 @@
 --[[
     DoorPick (client)
-    The Locksmith's "Pick the lock" on a locked building door: the menu entry, the walk, the timed
-    action and the answer. The rule and the authority are shared/Doors.lua; this file only
-    describes and asks.
+    "Pick the lock" on a locked building door: the menu entry, the walk, the timed action and
+    the answer. The rule and the authority are shared/Doors.lua; this file only describes and asks.
 
-    The entry is offered to a Locksmith outside a pickable door only, and greyed with its reason
-    when the tool is missing or the door is someone else's safehouse. The walk is vanilla's for a
+    The entry is offered to a picker (Gates.canPick) outside a pickable door only, and greyed with
+    its reason when the tool is missing or the door is someone else's safehouse. The walk is vanilla's for a
     door (luautils.walkAdjWindowOrDoor), which stays on the survivor's side of it. The action
     claims as it starts and submits as it ends, as a box route does (Actions.lua), with the box
     pick's sounds (Sounds.lua) and its pose standing up: vanilla's container search at mid height.

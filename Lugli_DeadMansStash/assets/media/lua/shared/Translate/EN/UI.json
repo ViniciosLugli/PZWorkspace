@@ -57,7 +57,7 @@
     "UI_LugliDMS_Wears": "A pin pushed too far wears the lockpick down.",
     "UI_LugliDMS_Wrecks": "Wrecks the box: it can't be carried away after.",
     "UI_trait_LugliDMS_Locksmith": "Locksmith",
-    "UI_trait_LugliDMS_LocksmithDesc": "Picks locked doors and stash locks with a paperclip or a screwdriver, faster and with fewer pins to set, and hears a safe's dial better through a stethoscope.",
+    "UI_trait_LugliDMS_LocksmithDesc": "Picks locked doors and stash locks with a paperclip or a screwdriver, faster than a burglar and with fewer pins to set, and hears a safe's dial better through a stethoscope.",
     "UI_LugliDMS_Keypad_Title_dialsafe": "Dial safe",
     "UI_LugliDMS_Keypad_Title_keypadsafe": "Keypad safe",
     "UI_LugliDMS_Keypad_Prompt_keypadsafe": "Type the four-digit code, then press OK.",

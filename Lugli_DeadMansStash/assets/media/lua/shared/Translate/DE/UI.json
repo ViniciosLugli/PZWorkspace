@@ -57,7 +57,7 @@
     "UI_LugliDMS_Wears": "Ein zu weit gehobener Stift nutzt den Dietrich ab.",
     "UI_LugliDMS_Wrecks": "Zerstört die Kiste: Danach lässt sie sich nicht mehr mitnehmen.",
     "UI_trait_LugliDMS_Locksmith": "Schlüsselmacher",
-    "UI_trait_LugliDMS_LocksmithDesc": "Knackt verschlossene Türen und Versteckschlösser mit Büroklammer oder Schraubenzieher, schneller und mit weniger Stiften, und hört das Zahlenrad eines Tresors mit dem Stethoskop besser.",
+    "UI_trait_LugliDMS_LocksmithDesc": "Knackt verschlossene Türen und Versteckschlösser mit Büroklammer oder Schraubenzieher, schneller als ein Einbrecher und mit weniger Stiften, und hört das Zahlenrad eines Tresors mit dem Stethoskop besser.",
     "UI_LugliDMS_Keypad_Title_dialsafe": "Drehradsafe",
     "UI_LugliDMS_Keypad_Title_keypadsafe": "Tastenfeldsafe",
     "UI_LugliDMS_Keypad_Prompt_keypadsafe": "Vierstelligen Code eingeben, dann OK drücken.",

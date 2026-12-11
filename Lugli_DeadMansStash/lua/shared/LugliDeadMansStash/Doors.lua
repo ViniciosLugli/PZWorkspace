@@ -1,11 +1,11 @@
 --[[
     Doors
-    A Locksmith picks a locked building door: the rule (who, which door, what tool, how long) and
-    the authority's answer to it (claim, release, submit, the unlock).
+    Whoever picks a box's lock picks a locked building door (Gates.canPick: a Burglar, a
+    Locksmith, or a reader of a lockpicking magazine): the rule (who, which door, what tool, how
+    long) and the authority's answer to it (claim, release, submit, the unlock).
 
     VANILLA HAS NO DOOR PICK, only the crowbar (ISForceOpen.lua, where a Burglar halves the fail
-    chance), so this is the Locksmith's alone; a Burglar keeps hotwiring and forcing. It unlocks
-    and never locks. The numbers are the lockbox pick's, through Gates' own tool, time and play
+    chance). It unlocks and never locks. The numbers are the lockbox pick's, through Gates' own tool, time and play
     (findRouteTool, routeTimeFactor, routePlay): Neat Lockpicking's picks, a paperclip or a
     screwdriver, the Locksmith's and Dextrous' time, the pins Nimble and Lockpicking ease, and a
     session with an overset pin using up the pick or wearing a store lockpick (spendPick), on the
@@ -49,7 +49,6 @@ do
     M.DOOR_SUBMIT = "submit"
     M.DOOR_RESULT = "result"
 
-    M.REASON_DOOR_LOCKSMITH = "IGUI_LugliDMS_DoorNeedsLocksmith"
     M.REASON_DOOR_NOT_LOCKED = "IGUI_LugliDMS_DoorNotLocked"
 
     -- Between two commands from one survivor, and the share of the pick a submit must come back
@@ -65,14 +64,6 @@ do
         local ok, v = pcall(fn, obj, ...)
         if ok then return v end
         return nil
-    end
-
-    local function hasLocksmith(player)
-        if CharacterTrait == nil then return false end
-        local ok, trait = pcall(function() return CharacterTrait.get(ResourceLocation.of(M.LOCKSMITH_TRAIT)) end)
-        if not ok or trait == nil then return false end
-        local okH, v = pcall(function() return player:hasTrait(trait) end)
-        return okH and v == true
     end
 
     local function isDoor(obj)
@@ -150,10 +141,10 @@ do
     end
 
     --- What picking this door costs this survivor, or why not. offered: the menu lists it (a
-    --- Locksmith outside a pickable door); reach: the survivor must already be within reach.
+    --- picker outside a pickable door); reach: the survivor must already be within reach.
     function M.doorPickCheck(player, door, reach)
         if player == nil or door == nil then return refuse("IGUI_LugliDMS_Gone") end
-        if not hasLocksmith(player) then return refuse(M.REASON_DOOR_LOCKSMITH) end
+        if not M.canPick(player) then return refuse(M.REASON_NEEDS_TRAIT) end
         if not M.pickableDoor(door) then return refuse(M.REASON_DOOR_NOT_LOCKED) end
         if sameRoom(player, door) then return refuse(M.REASON_DOOR_NOT_LOCKED) end
         if M.safehouseLockedOut(player, call(door, "getSquare"), "interact")
